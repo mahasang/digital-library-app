@@ -17,6 +17,8 @@ export const translations = {
   },
   tab_settings: { lo: "ຕັ້ງຄ່າ", th: "ตั้งค่า", en: "Settings", vi: "Cài đặt" },
   tab_contact: { lo: "ຕິດຕໍ່", th: "ติดต่อ", en: "Contact", vi: "Liên hệ" },
+  cancel: { lo: "ຍົກເລີກ", th: "ยกเลิก", en: "Cancel", vi: "Hủy" },
+  done: { lo: "ສຳເລັດ", th: "เสร็จสิ้น", en: "Done", vi: "Xong" },
 
   // ── Home ──
   home_greeting: {
