@@ -823,6 +823,62 @@ export const translations = {
   hours_sat: { lo: "ເສົາ", th: "เสาร์", en: "Saturday", vi: "Thứ 7" },
   hours_sun: { lo: "ອາທິດ", th: "อาทิตย์", en: "Sunday", vi: "Chủ nhật" },
   hours_closed: { lo: "ປິດ", th: "ปิด", en: "Closed", vi: "Đóng cửa" },
+  contact_form_title: {
+    lo: "ສົ່ງຂໍ້ຄວາມຫາເຮົາ",
+    th: "ส่งข้อความถึงเรา",
+    en: "Send us a message",
+    vi: "Gửi tin nhắn cho chúng tôi",
+  },
+  contact_form_firstname: { lo: "ຊື່", th: "ชื่อ", en: "First name", vi: "Họ" },
+  contact_form_lastname: {
+    lo: "ນາມສະກຸນ",
+    th: "นามสกุล",
+    en: "Last name",
+    vi: "Tên",
+  },
+  contact_form_email: { lo: "ອີເມວ", th: "อีเมล", en: "Email", vi: "Email" },
+  contact_form_phone: {
+    lo: "ເບີໂທ",
+    th: "เบอร์โทร",
+    en: "Phone",
+    vi: "Số điện thoại",
+  },
+  contact_form_message: {
+    lo: "ຂໍ້ຄວາມ",
+    th: "ข้อความ",
+    en: "Message",
+    vi: "Tin nhắn",
+  },
+  contact_form_send: {
+    lo: "ສົ່ງຂໍ້ຄວາມ",
+    th: "ส่งข้อความ",
+    en: "Send message",
+    vi: "Gửi tin nhắn",
+  },
+  contact_form_sending: {
+    lo: "ກຳລັງສົ່ງ...",
+    th: "กำลังส่ง...",
+    en: "Sending...",
+    vi: "Đang gửi...",
+  },
+  contact_form_success: {
+    lo: "ສົ່ງສຳເລັດ! ເຮົາຈະຕິດຕໍ່ກັບໃນໄວໆນີ້",
+    th: "ส่งสำเร็จ! เราจะติดต่อกลับเร็วๆ นี้",
+    en: "Sent! We'll get back to you soon",
+    vi: "Đã gửi! Chúng tôi sẽ liên hệ lại sớm",
+  },
+  contact_form_error: {
+    lo: "ເກີດຂໍ້ຜິດພາດ ກະລຸນາລອງໃໝ່",
+    th: "เกิดข้อผิดพลาด กรุณาลองใหม่",
+    en: "An error occurred, please try again",
+    vi: "Đã xảy ra lỗi, vui lòng thử lại",
+  },
+  contact_form_required: {
+    lo: "ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບ",
+    th: "กรุณากรอกข้อมูลให้ครบ",
+    en: "Please fill in all required fields",
+    vi: "Vui lòng điền đầy đủ thông tin",
+  },
 
   // ── Google Sign-In ──
   login_google: {
@@ -906,22 +962,82 @@ export const translations = {
   },
 
   // ── Forgot Password ──
-  forgot_title:      { lo: 'ລືມລະຫັດຜ່ານ',           th: 'ลืมรหัสผ่าน',          en: 'Forgot password',        vi: 'Quên mật khẩu' },
-  forgot_sub:        { lo: 'ປ້ອນອີເມວເພື່ອຮັບລິ້ງລີເຊັດ', th: 'กรอกอีเมลเพื่อรับลิงก์รีเซ็ต', en: 'Enter your email to receive a reset link', vi: 'Nhập email để nhận link đặt lại' },
-  forgot_btn:        { lo: 'ສົ່ງລິ້ງລີເຊັດ',          th: 'ส่งลิงก์รีเซ็ต',        en: 'Send reset link',        vi: 'Gửi link đặt lại' },
-  forgot_sent_title: { lo: 'ສົ່ງອີເມວສຳເລັດ',          th: 'ส่งอีเมลสำเร็จ',        en: 'Email sent',             vi: 'Đã gửi email' },
-  forgot_sent_sub:   { lo: 'ກວດສອບອີເມວຂອງທ່ານ ແລະ ກົດລິ້ງລີເຊັດລະຫັດຜ່ານ', th: 'ตรวจสอบอีเมลและคลิกลิงก์รีเซ็ต', en: 'Check your email and click the reset link', vi: 'Kiểm tra email và nhấn link đặt lại' },
+  forgot_title: {
+    lo: "ລືມລະຫັດຜ່ານ",
+    th: "ลืมรหัสผ่าน",
+    en: "Forgot password",
+    vi: "Quên mật khẩu",
+  },
+  forgot_sub: {
+    lo: "ປ້ອນອີເມວເພື່ອຮັບລິ້ງລີເຊັດ",
+    th: "กรอกอีเมลเพื่อรับลิงก์รีเซ็ต",
+    en: "Enter your email to receive a reset link",
+    vi: "Nhập email để nhận link đặt lại",
+  },
+  forgot_btn: {
+    lo: "ສົ່ງລິ້ງລີເຊັດ",
+    th: "ส่งลิงก์รีเซ็ต",
+    en: "Send reset link",
+    vi: "Gửi link đặt lại",
+  },
+  forgot_sent_title: {
+    lo: "ສົ່ງອີເມວສຳເລັດ",
+    th: "ส่งอีเมลสำเร็จ",
+    en: "Email sent",
+    vi: "Đã gửi email",
+  },
+  forgot_sent_sub: {
+    lo: "ກວດສອບອີເມວຂອງທ່ານ ແລະ ກົດລິ້ງລີເຊັດລະຫັດຜ່ານ",
+    th: "ตรวจสอบอีเมลและคลิกลิงก์รีเซ็ต",
+    en: "Check your email and click the reset link",
+    vi: "Kiểm tra email và nhấn link đặt lại",
+  },
 
   // ── Push notification preferences ──
-  notif_settings:     { lo: 'ການຕັ້ງຄ່າການແຈ້ງເຕືອນ', th: 'การตั้งค่าการแจ้งเตือน', en: 'Notification settings', vi: 'Cài đặt thông báo' },
-  notif_new_research: { lo: 'ງານວິໄຈໃໝ່ໃນໝວດທີ່ຕິດຕາມ', th: 'งานวิจัยใหม่ในหมวดที่ติดตาม', en: 'New research in followed categories', vi: 'Nghiên cứu mới trong danh mục theo dõi' },
-  notif_comment:      { lo: 'ມີຄຳເຫັນໃໝ່',              th: 'มีความคิดเห็นใหม่',        en: 'New comments',                       vi: 'Bình luận mới' },
-  notif_system:       { lo: 'ແຈ້ງເຕືອນຈາກລະບົບ',        th: 'แจ้งเตือนจากระบบ',         en: 'System notifications',               vi: 'Thông báo hệ thống' },
+  notif_settings: {
+    lo: "ການຕັ້ງຄ່າການແຈ້ງເຕືອນ",
+    th: "การตั้งค่าการแจ้งเตือน",
+    en: "Notification settings",
+    vi: "Cài đặt thông báo",
+  },
+  notif_new_research: {
+    lo: "ງານວິໄຈໃໝ່ໃນໝວດທີ່ຕິດຕາມ",
+    th: "งานวิจัยใหม่ในหมวดที่ติดตาม",
+    en: "New research in followed categories",
+    vi: "Nghiên cứu mới trong danh mục theo dõi",
+  },
+  notif_comment: {
+    lo: "ມີຄຳເຫັນໃໝ່",
+    th: "มีความคิดเห็นใหม่",
+    en: "New comments",
+    vi: "Bình luận mới",
+  },
+  notif_system: {
+    lo: "ແຈ້ງເຕືອນຈາກລະບົບ",
+    th: "แจ้งเตือนจากระบบ",
+    en: "System notifications",
+    vi: "Thông báo hệ thống",
+  },
 
   // ── Delete Account ──
-  account_delete:      { lo: 'ລຶບບັນຊີ',                    th: 'ลบบัญชี',                  en: 'Delete account',              vi: 'Xóa tài khoản' },
-  account_delete_q:    { lo: 'ທ່ານຕ້ອງການລຶບບັນຊີບໍ?',        th: 'ต้องการลบบัญชีใช่ไหม?',     en: 'Delete your account?',        vi: 'Xóa tài khoản?' },
-  account_delete_warn: { lo: 'ການດຳເນີນການນີ້ບໍ່ສາມາດຍົກເລີກໄດ້ ຂໍ້ມູນທັງໝົດຂອງທ່ານຈະຖືກລຶບ', th: 'การดำเนินการนี้ไม่สามารถยกเลิกได้ ข้อมูลทั้งหมดจะถูกลบ', en: 'This cannot be undone. All your data will be deleted.', vi: 'Không thể hoàn tác. Tất cả dữ liệu sẽ bị xóa.' },
+  account_delete: {
+    lo: "ລຶບບັນຊີ",
+    th: "ลบบัญชี",
+    en: "Delete account",
+    vi: "Xóa tài khoản",
+  },
+  account_delete_q: {
+    lo: "ທ່ານຕ້ອງການລຶບບັນຊີບໍ?",
+    th: "ต้องการลบบัญชีใช่ไหม?",
+    en: "Delete your account?",
+    vi: "Xóa tài khoản?",
+  },
+  account_delete_warn: {
+    lo: "ການດຳເນີນການນີ້ບໍ່ສາມາດຍົກເລີກໄດ້ ຂໍ້ມູນທັງໝົດຂອງທ່ານຈະຖືກລຶບ",
+    th: "การดำเนินการนี้ไม่สามารถยกเลิกได้ ข้อมูลทั้งหมดจะถูกลบ",
+    en: "This cannot be undone. All your data will be deleted.",
+    vi: "Không thể hoàn tác. Tất cả dữ liệu sẽ bị xóa.",
+  },
 } as const;
 
 export type TranslationKey = keyof typeof translations;
