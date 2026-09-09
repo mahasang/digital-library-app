@@ -855,6 +855,43 @@ export const translations = {
     en: "Published on",
     vi: "Xuất bản ngày",
   },
+  blog_like: { lo: "ຖືກໃຈ", th: "ถูกใจ", en: "Like", vi: "Thích" },
+  blog_liked: {
+    lo: "ຖືກໃຈແລ້ວ",
+    th: "ถูกใจแล้ว",
+    en: "Liked",
+    vi: "Đã thích",
+  },
+  blog_comments: {
+    lo: "ຄຳເຫັນ",
+    th: "ความคิดเห็น",
+    en: "Comments",
+    vi: "Bình luận",
+  },
+  blog_comment_placeholder: {
+    lo: "ຂຽນຄຳເຫັນ...",
+    th: "เขียนความคิดเห็น...",
+    en: "Write a comment...",
+    vi: "Viết bình luận...",
+  },
+  blog_comment_login: {
+    lo: "ເຂົ້າສູ່ລະບົບເພື່ອຄຳເຫັນ",
+    th: "เข้าสู่ระบบเพื่อแสดงความเห็น",
+    en: "Sign in to comment",
+    vi: "Đăng nhập để bình luận",
+  },
+  blog_comment_empty: {
+    lo: "ຍັງບໍ່ມີຄຳເຫັນ",
+    th: "ยังไม่มีความคิดเห็น",
+    en: "No comments yet",
+    vi: "Chưa có bình luận",
+  },
+  blog_comment_delete_confirm: {
+    lo: "ທ່ານຕ້ອງການລຶບຄຳເຫັນນີ້ບໍ?",
+    th: "ต้องการลบความคิดเห็นนี้ใช่ไหม?",
+    en: "Delete this comment?",
+    vi: "Xóa bình luận này?",
+  },
   home_blog: {
     lo: "ບົດຄວາມລ່າສຸດ",
     th: "บทความล่าสุด",
