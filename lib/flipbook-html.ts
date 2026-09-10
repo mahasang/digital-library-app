@@ -48,9 +48,9 @@ export async function buildFlipbookHtml(
 ): Promise<string> {
   // โหลด JS จาก APK assets (static require — Metro bundler ต้องเห็น literal path)
   const [pdfjsStr, workerStr, pageflipStr] = await Promise.all([
-    loadAssetJs(require("../assets/pdfjs/pdf.min.js") as number),
-    loadAssetJs(require("../assets/pdfjs/pdf.worker.min.js") as number),
-    loadAssetJs(require("../assets/stpageflip/page-flip.browser.js") as number),
+    loadAssetJs(require("../assets/pdfjs/pdf.min.js.asset") as number),
+    loadAssetJs(require("../assets/pdfjs/pdf.worker.min.js.asset") as number),
+    loadAssetJs(require("../assets/stpageflip/page-flip.browser.js.asset") as number),
   ]);
 
   // ─── Theme colors ───
