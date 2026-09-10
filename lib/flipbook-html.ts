@@ -44,21 +44,23 @@ async function loadAssetJs(assetModule: number): Promise<string> {
  */
 export async function buildFlipbookHtml(
   signedUrl: string,
-  isDark: boolean = false
+  isDark: boolean = false,
 ): Promise<string> {
   // โหลด JS จาก APK assets (static require — Metro bundler ต้องเห็น literal path)
   const [pdfjsStr, workerStr, pageflipStr] = await Promise.all([
     loadAssetJs(require("../assets/pdfjs/pdf.min.js.asset") as number),
     loadAssetJs(require("../assets/pdfjs/pdf.worker.min.js.asset") as number),
-    loadAssetJs(require("../assets/stpageflip/page-flip.browser.js.asset") as number),
+    loadAssetJs(
+      require("../assets/stpageflip/page-flip.browser.js.asset") as number,
+    ),
   ]);
 
   // ─── Theme colors ───
-  const bg          = isDark ? "#111111" : "#2a2a2a";
-  const pageBg      = isDark ? "#1a1a1a" : "#ffffff";
-  const controlsBg  = "rgba(0,0,0,0.80)";
-  const accent      = "#185ff2";
-  const textColor   = "#ffffff";
+  const bg = isDark ? "#111111" : "#2a2a2a";
+  const pageBg = isDark ? "#1a1a1a" : "#ffffff";
+  const controlsBg = "rgba(0,0,0,0.80)";
+  const accent = "#185ff2";
+  const textColor = "#ffffff";
 
   // ─── Security: escape URL สำหรับใส่ใน JS string literal ───
   // เปลี่ยน backslash → \\, single quote → \', newline → space
@@ -87,7 +89,7 @@ html,body{
 #loading{
   position:fixed;inset:0;
   display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
+
   background:${bg};z-index:200;gap:14px;
 }
 #loading-label{color:${textColor};font-size:13px;opacity:.75}
@@ -106,7 +108,7 @@ html,body{
 #err{
   position:fixed;inset:0;
   display:none;flex-direction:column;
-  align-items:center;justify-content:center;
+
   background:${bg};z-index:200;gap:10px;padding:32px;text-align:center;
 }
 #err-icon{font-size:44px}
@@ -124,7 +126,7 @@ html,body{
   /* top=0, bottom=56px (controls) */
   top:0;left:0;right:0;bottom:56px;
   display:none;
-  align-items:center;justify-content:center;
+
   overflow:hidden;
   background:${bg};
 }
@@ -258,7 +260,7 @@ function showError(msg) {
 }
 function showViewer() {
   document.getElementById('loading').style.display = 'none';
-  document.getElementById('book-wrap').style.display = 'flex';
+  document.getElementById('book-wrap').style.display = 'block';
   document.getElementById('controls').style.display = 'flex';
 }
 
@@ -457,6 +459,7 @@ function init() {
     setProgress(75);
     setLabel('ກຳລັງກຽມ viewer...');
 
+    requestAnimationFrame(function() {
     var sz    = getSize();
     var pages = buildPages(totalPages);
     setProgress(82);
@@ -500,6 +503,8 @@ function init() {
     updateInfo();
     showViewer();
     rnPost('ready', { total: totalPages });
+
+    }); // end requestAnimationFrame
 
   }).catch(function(err) {
     var msg = String(err);
