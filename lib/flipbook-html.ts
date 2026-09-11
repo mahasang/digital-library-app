@@ -15,15 +15,94 @@ import * as FileSystem from "expo-file-system/legacy";
  * หมายเหตุ: require() ต้องเป็น static literal (ไม่ใช่ dynamic) เพื่อให้
  * Metro bundler รวม asset เข้า bundle ได้
  */
+const BASE64_CHARS =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/**
+ * Decode base64 → UTF-8 string ด้วยมือ
+ *
+ * React Native (Hermes) ไม่มี atob/btoa, TextDecoder, หรือ Buffer ใน global
+ * scope (ตรวจสอบแล้วใน react-native@0.81.5 — ไม่มีอยู่จริง) และต่อให้มี atob
+ * มันก็ทำ Latin1 decode ทีละ byte เท่านั้น ไม่ใช่ UTF-8 decode จริง ซึ่งจะทำให้
+ * ไฟล์ที่มี multi-byte UTF-8 (เช่น pdf.min.js/pdf.worker.min.js ที่มี non-ASCII
+ * byte จริง) เพี้ยนได้
+ */
+function base64ToUtf8(b64: string): string {
+  const clean = b64.replace(/[^A-Za-z0-9+/]/g, "");
+  const bytes: number[] = [];
+  for (let i = 0; i < clean.length; i += 4) {
+    const e1 = BASE64_CHARS.indexOf(clean[i]);
+    const e2 = BASE64_CHARS.indexOf(clean[i + 1]);
+    const e3 = BASE64_CHARS.indexOf(clean[i + 2]);
+    const e4 = BASE64_CHARS.indexOf(clean[i + 3]);
+    const n = (e1 << 18) | (e2 << 12) | ((e3 & 63) << 6) | (e4 & 63);
+    bytes.push((n >> 16) & 255);
+    if (e3 !== -1) bytes.push((n >> 8) & 255);
+    if (e4 !== -1) bytes.push(n & 255);
+  }
+
+  let out = "";
+  let i = 0;
+  while (i < bytes.length) {
+    const b0 = bytes[i];
+    if (b0 < 0x80) {
+      out += String.fromCharCode(b0);
+      i += 1;
+    } else if ((b0 & 0xe0) === 0xc0) {
+      out += String.fromCharCode(((b0 & 0x1f) << 6) | (bytes[i + 1] & 0x3f));
+      i += 2;
+    } else if ((b0 & 0xf0) === 0xe0) {
+      out += String.fromCharCode(
+        ((b0 & 0x0f) << 12) |
+          ((bytes[i + 1] & 0x3f) << 6) |
+          (bytes[i + 2] & 0x3f),
+      );
+      i += 3;
+    } else if ((b0 & 0xf8) === 0xf0) {
+      let cp =
+        ((b0 & 0x07) << 18) |
+        ((bytes[i + 1] & 0x3f) << 12) |
+        ((bytes[i + 2] & 0x3f) << 6) |
+        (bytes[i + 3] & 0x3f);
+      cp -= 0x10000;
+      out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+      i += 4;
+    } else {
+      out += String.fromCharCode(b0);
+      i += 1;
+    }
+  }
+  return out;
+}
+
 async function loadAssetJs(assetModule: number): Promise<string> {
   const asset = Asset.fromModule(assetModule);
-  await asset.downloadAsync(); // resolve localUri (no-op ถ้า bundled แล้ว)
+
+  // downloadAsync() อาจ hang บน physical device ถ้า localUri resolve ได้แล้ว
+  // ลอง localUri ก่อน ถ้าไม่มีค่อย downloadAsync
   if (!asset.localUri) {
-    throw new Error(`Cannot resolve asset localUri for module ${assetModule}`);
+    await Promise.race([
+      asset.downloadAsync(),
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(new Error(`Asset timeout: ${String(assetModule)}`)),
+          15000,
+        ),
+      ),
+    ]);
   }
-  return FileSystem.readAsStringAsync(asset.localUri, {
-    encoding: FileSystem.EncodingType.UTF8,
+
+  if (!asset.localUri) {
+    throw new Error(`localUri null after download: ${String(assetModule)}`);
+  }
+
+  // อ่านแบบ base64 — เป็น ASCII ล้วน จึงปลอดภัยกับ RN bridge เสมอ
+  // (ไม่เหมือน UTF8 read ที่เจอปัญหา byte เพี้ยนได้กับไฟล์ที่มี non-ASCII char)
+  const b64 = await FileSystem.readAsStringAsync(asset.localUri, {
+    encoding: FileSystem.EncodingType.Base64,
   });
+
+  return base64ToUtf8(b64);
 }
 
 // ─────────────────────────────────────────────────
@@ -47,13 +126,7 @@ export async function buildFlipbookHtml(
   isDark: boolean = false,
 ): Promise<string> {
   // โหลด JS จาก APK assets (static require — Metro bundler ต้องเห็น literal path)
-  const [pdfjsStr, workerStr, pageflipStr] = await Promise.all([
-    loadAssetJs(require("../assets/pdfjs/pdf.min.js.asset") as number),
-    loadAssetJs(require("../assets/pdfjs/pdf.worker.min.js.asset") as number),
-    loadAssetJs(
-      require("../assets/stpageflip/page-flip.browser.js.asset") as number,
-    ),
-  ]);
+  // CDN versions — no asset injection needed
 
   // ─── Theme colors ───
   const bg = isDark ? "#111111" : "#2a2a2a";
@@ -69,7 +142,7 @@ export async function buildFlipbookHtml(
     .replace(/'/g, "\\'")
     .replace(/\r?\n/g, " ");
 
-  return `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="lo">
 <head>
 <meta charset="UTF-8"/>
@@ -89,7 +162,7 @@ html,body{
 #loading{
   position:fixed;inset:0;
   display:flex;flex-direction:column;
-
+  align-items:center;justify-content:center;
   background:${bg};z-index:200;gap:14px;
 }
 #loading-label{color:${textColor};font-size:13px;opacity:.75}
@@ -202,20 +275,10 @@ html,body{
   <button class="nav" id="btn-next" onclick="flipNext()" aria-label="ໜ້າຕໍ່ໄປ">&#9654;</button>
 </div>
 
-<!-- ① Worker source (UMD, pdfjs-dist v3) — inject ก่อน main lib -->
-<script>
-${workerStr}
-</script>
-
-<!-- ② PDF.js main (UMD, pdfjs-dist v3) — sets global pdfjsLib -->
-<script>
-${pdfjsStr}
-</script>
-
-<!-- ③ StPageFlip browser build — sets global St -->
-<script>
-${pageflipStr}
-</script>
+<!-- ① PDF.js v3 + worker from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- ② StPageFlip from CDN -->
+<script src="https://unpkg.com/page-flip@1.2.0/dist/js/page-flip.browser.js"></script>
 
 <!-- ④ Application logic -->
 <script>
@@ -237,11 +300,16 @@ var rendering   = false;
 
 // ── RN bridge ────────────────────────────────────────────
 function rnPost(type, payload) {
+  var msg = JSON.stringify({ type: type, payload: payload });
   try {
-    window.ReactNativeWebView && window.ReactNativeWebView.postMessage(
-      JSON.stringify({ type: type, payload: payload })
-    );
-  } catch(e) {}
+    if (window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(msg);
+    } else {
+      console.log('[rnPost-no-bridge] ' + msg);
+    }
+  } catch(e) {
+    console.error('[rnPost-error] ' + String(e) + ' msg=' + msg);
+  }
 }
 
 // ── UI helpers ────────────────────────────────────────────
@@ -400,22 +468,8 @@ document.addEventListener('touchend', function(e) {
 // v3 UMD: worker source อยู่ใน global pdfjsLib แล้ว
 // แต่ต้องชี้ workerSrc ไปที่ Blob URL ของ worker code ที่ inject ไว้
 // เพื่อกัน "Setting up fake worker" warning และ cross-origin error
-(function setupWorker() {
-  try {
-    // ดึง source code ของ worker จาก <script> แรก (workerStr ที่ inject)
-    var scripts = document.getElementsByTagName('script');
-    var workerCode = scripts[0].textContent || scripts[0].innerText || '';
-    if (workerCode.length > 100) {
-      var blob = new Blob([workerCode], { type: 'application/javascript' });
-      pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
-    } else {
-      // fallback: ให้ PDF.js ใช้ fake worker (single-threaded, ช้ากว่า)
-      pdfjsLib.GlobalWorkerOptions.workerSrc = '';
-    }
-  } catch(e) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = '';
-  }
-})();
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 // ── Main init ─────────────────────────────────────────────
 function init() {
@@ -519,8 +573,21 @@ function init() {
   });
 }
 
-window.addEventListener('load', init);
+rnPost('jsStarted', { ts: Date.now() });
+// รอ CDN scripts โหลดเสร็จก่อน init
+function waitAndInit() {
+  if (typeof pdfjsLib !== 'undefined' && typeof St !== 'undefined') {
+    init();
+  } else {
+    setTimeout(waitAndInit, 100);
+  }
+}
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(waitAndInit, 500);
+});
 </script>
 </body>
 </html>`;
+
+  return html;
 }

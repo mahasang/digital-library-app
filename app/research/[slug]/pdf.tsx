@@ -1,22 +1,29 @@
 // app/research/[slug]/pdf.tsx
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-} from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
-import { WebView } from "react-native-webview";
-import type { WebViewMessageEvent } from "react-native-webview";
-import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { spacing, typography, radius } from "@/constants/theme";
+import { radius, spacing, typography } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
-import { getResearchPdfUrl } from "@/lib/research";
 import { buildFlipbookHtml } from "@/lib/flipbook-html";
+import { getResearchPdfUrl } from "@/lib/research";
+import { Ionicons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { WebViewMessageEvent } from "react-native-webview";
+import { WebView } from "react-native-webview";
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -25,7 +32,7 @@ import { buildFlipbookHtml } from "@/lib/flipbook-html";
 type ViewerState =
   | { status: "loading-url" }
   | { status: "building-html" }
-  | { status: "ready"; html: string }
+  | { status: "ready"; uri: string; html?: string }
   | { status: "error"; message: string };
 
 // ─────────────────────────────────────────────────────────
@@ -35,13 +42,18 @@ type ViewerState =
 export default function FlipbookPdfScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { colors, isDark } = useTheme();
+  const isDarkRef = useRef(isDark);
+  useEffect(() => {
+    isDarkRef.current = isDark;
+  }, [isDark]);
   const insets = useSafeAreaInsets();
   const styles = useMemo(
     () => createStyles(colors, insets.top),
-    [colors, insets.top]
+    [colors, insets.top],
   );
 
   const [state, setState] = useState<ViewerState>({ status: "loading-url" });
+  const [debugMsg, setDebugMsg] = useState<string>("");
   const webViewRef = useRef<WebView>(null);
 
   // ── โหลด Signed URL แล้วสร้าง HTML ──
@@ -63,15 +75,19 @@ export default function FlipbookPdfScreen() {
     // Step 2: Build HTML (อ่าน JS assets จาก APK)
     setState({ status: "building-html" });
     try {
-      const html = await buildFlipbookHtml(signedUrl, isDark);
-      setState({ status: "ready", html });
+      const html = await buildFlipbookHtml(signedUrl, isDarkRef.current);
+      Alert.alert(
+        "HTML built",
+        "size: " + html.length + " chars\nfirst 100: " + html.substring(0, 100),
+      );
+      setState({ status: "ready", uri: html });
     } catch (err) {
       setState({
         status: "error",
         message: "ສ້າງ viewer ບໍ່ໄດ້: " + String(err).substring(0, 100),
       });
     }
-  }, [slug, isDark]);
+  }, [slug]);
 
   useEffect(() => {
     loadPdf();
@@ -84,11 +100,24 @@ export default function FlipbookPdfScreen() {
         type: string;
         payload?: unknown;
       };
-      if (process.env.NODE_ENV === "development") {
-        console.log("[Flipbook]", msg.type, msg.payload ?? "");
+      // แสดง error และ initError บนหน้าจอ
+      Alert.alert(
+        msg.type,
+        JSON.stringify(msg.payload ?? "").substring(0, 300),
+      );
+      if (
+        msg.type === "error" ||
+        msg.type === "initError" ||
+        msg.type === "renderError"
+      ) {
+        setDebugMsg(JSON.stringify(msg.payload, null, 2));
+      }
+      // แสดง status ทุก step
+      if (msg.type === "status") {
+        setDebugMsg("status: " + JSON.stringify(msg.payload));
       }
     } catch {
-      // ignore malformed messages
+      setDebugMsg("parse error: " + e.nativeEvent.data.substring(0, 200));
     }
   }, []);
 
@@ -157,7 +186,10 @@ export default function FlipbookPdfScreen() {
             <Ionicons name="refresh-outline" size={15} color={colors.primary} />
             <Text style={styles.retryText}>ລອງໃໝ່</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backLink}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backLink}
+          >
             <Text style={styles.backLinkText}>ກັບໄປ</Text>
           </TouchableOpacity>
         </View>
@@ -168,17 +200,17 @@ export default function FlipbookPdfScreen() {
         <WebView
           ref={webViewRef}
           // inject HTML — baseUrl="about:blank" เพื่อ sandbox
-          source={{ html: state.html, baseUrl: "about:blank" }}
+          source={{ html: state.uri, baseUrl: "https://wpiaynjqnmqimcuhexaq.supabase.co" }}
           style={styles.webview}
           // ── Security ──────────────────────────────────
-          originWhitelist={["about:*", "blob:*"]}
-          allowFileAccess={false}
-          allowUniversalAccessFromFileURLs={false}
-          allowFileAccessFromFileURLs={false}
+          originWhitelist={["*"]}
+          allowFileAccess={true}
+          allowUniversalAccessFromFileURLs={true}
+          allowFileAccessFromFileURLs={true}
           // ── Storage / Cache ───────────────────────────
-          cacheEnabled={false}          // ห้าม cache Signed URL
-          incognito={true}             // ไม่ share cookies กับ tab อื่น
-          domStorageEnabled={false}    // ไม่ต้องการ localStorage
+          cacheEnabled={false} // ห้าม cache Signed URL
+          incognito={true} // ไม่ share cookies กับ tab อื่น
+          domStorageEnabled={false} // ไม่ต้องการ localStorage
           // ── Render ────────────────────────────────────
           javaScriptEnabled={true}
           // Android: อนุญาต https (Signed URL) จาก WebView context
@@ -206,6 +238,27 @@ export default function FlipbookPdfScreen() {
           }}
         />
       )}
+
+      {debugMsg ? (
+        <View
+          style={{
+            position: "absolute",
+            bottom: 80,
+            left: 8,
+            right: 8,
+            backgroundColor: "rgba(220,0,0,0.9)",
+            padding: 8,
+            borderRadius: 6,
+            zIndex: 999,
+          }}
+        >
+          <Text
+            style={{ color: "#fff", fontSize: 11, fontFamily: "monospace" }}
+          >
+            {debugMsg}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -216,7 +269,7 @@ export default function FlipbookPdfScreen() {
 
 function createStyles(
   colors: ReturnType<typeof useTheme>["colors"],
-  topInset: number
+  topInset: number,
 ) {
   return StyleSheet.create({
     container: {

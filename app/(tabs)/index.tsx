@@ -1,13 +1,10 @@
 import { Card } from "@/components/ui/Card";
 import { radius, shadows, spacing, typography } from "@/constants/theme";
-import { useT } from "@/contexts/LanguageContext";
+import { useLanguage, useT } from "@/contexts/LanguageContext";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { useSession } from "@/hooks/useSession";
 import { useTheme } from "@/hooks/useTheme";
-import {
-  getPublishedBlogPosts,
-  type BlogPost
-} from "@/lib/blog";
+import { getPublishedBlogPosts, type BlogPost } from "@/lib/blog";
 import { CACHE_KEYS, getCache, setCache } from "@/lib/cache";
 import { getMyProfile, UserProfile } from "@/lib/profile";
 import {
@@ -110,6 +107,7 @@ function SkeletonCard({ colors }: { colors: any }) {
 export default function HomeScreen() {
   const { colors, isDark } = useTheme();
   const t = useT();
+  const { language } = useLanguage();
   const session = useSession();
   const { isOnline } = useNetworkStatus();
   const styles = useMemo(() => createStyles(colors), [colors]);
