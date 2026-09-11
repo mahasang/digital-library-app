@@ -1,29 +1,21 @@
 // app/research/[slug]/pdf.tsx
-import { radius, spacing, typography } from "@/constants/theme";
-import { useTheme } from "@/hooks/useTheme";
-import { buildFlipbookHtml } from "@/lib/flipbook-html";
-import { getResearchPdfUrl } from "@/lib/research";
-import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  Alert,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  Dimensions,
 } from "react-native";
+import { useLocalSearchParams, router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { WebViewMessageEvent } from "react-native-webview";
-import { WebView } from "react-native-webview";
+import Pdf, { type PdfRef } from "react-native-pdf";
+import { spacing, typography, radius } from "@/constants/theme";
+import { useTheme } from "@/hooks/useTheme";
+import { getResearchPdfUrl } from "@/lib/research";
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -31,38 +23,36 @@ import { WebView } from "react-native-webview";
 
 type ViewerState =
   | { status: "loading-url" }
-  | { status: "building-html" }
-  | { status: "ready"; uri: string; html?: string }
+  | { status: "ready"; url: string }
   | { status: "error"; message: string };
 
 // ─────────────────────────────────────────────────────────
 // Component
 // ─────────────────────────────────────────────────────────
 
-export default function FlipbookPdfScreen() {
+export default function NativePdfScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { colors, isDark } = useTheme();
-  const isDarkRef = useRef(isDark);
-  useEffect(() => {
-    isDarkRef.current = isDark;
-  }, [isDark]);
   const insets = useSafeAreaInsets();
   const styles = useMemo(
     () => createStyles(colors, insets.top),
-    [colors, insets.top],
+    [colors, insets.top]
   );
 
   const [state, setState] = useState<ViewerState>({ status: "loading-url" });
-  const [debugMsg, setDebugMsg] = useState<string>("");
-  const webViewRef = useRef<WebView>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const pdfRef = useRef<PdfRef>(null);
 
-  // ── โหลด Signed URL แล้วสร้าง HTML ──
+  // ── โหลด Signed URL ──
   const loadPdf = useCallback(async () => {
     if (!slug) return;
-
     setState({ status: "loading-url" });
+    setCurrentPage(1);
+    setTotalPages(0);
+    setIsLoading(true);
 
-    // Step 1: ดึง Signed URL จาก Supabase (RLS ตรวจสิทธิ์)
     const signedUrl = await getResearchPdfUrl(slug as string);
     if (!signedUrl) {
       setState({
@@ -72,58 +62,28 @@ export default function FlipbookPdfScreen() {
       return;
     }
 
-    // Step 2: Build HTML (อ่าน JS assets จาก APK)
-    setState({ status: "building-html" });
-    try {
-      const html = await buildFlipbookHtml(signedUrl, isDarkRef.current);
-      Alert.alert(
-        "HTML built",
-        "size: " + html.length + " chars\nfirst 100: " + html.substring(0, 100),
-      );
-      setState({ status: "ready", uri: html });
-    } catch (err) {
-      setState({
-        status: "error",
-        message: "ສ້າງ viewer ບໍ່ໄດ້: " + String(err).substring(0, 100),
-      });
-    }
+    setState({ status: "ready", url: signedUrl });
   }, [slug]);
 
   useEffect(() => {
     loadPdf();
   }, [loadPdf]);
 
-  // ── รับ message จาก WebView (page change, errors) ──
-  const onMessage = useCallback((e: WebViewMessageEvent) => {
-    try {
-      const msg = JSON.parse(e.nativeEvent.data) as {
-        type: string;
-        payload?: unknown;
-      };
-      // แสดง error และ initError บนหน้าจอ
-      Alert.alert(
-        msg.type,
-        JSON.stringify(msg.payload ?? "").substring(0, 300),
-      );
-      if (
-        msg.type === "error" ||
-        msg.type === "initError" ||
-        msg.type === "renderError"
-      ) {
-        setDebugMsg(JSON.stringify(msg.payload, null, 2));
-      }
-      // แสดง status ทุก step
-      if (msg.type === "status") {
-        setDebugMsg("status: " + JSON.stringify(msg.payload));
-      }
-    } catch {
-      setDebugMsg("parse error: " + e.nativeEvent.data.substring(0, 200));
-    }
-  }, []);
+  // ── Navigation ──
+  const goToPrev = useCallback(() => {
+    if (currentPage <= 1) return;
+    pdfRef.current?.setPage(currentPage - 1);
+  }, [currentPage]);
+
+  const goToNext = useCallback(() => {
+    if (currentPage >= totalPages) return;
+    pdfRef.current?.setPage(currentPage + 1);
+  }, [currentPage, totalPages]);
 
   // ─────────────────────────────────────────────────────────
   // Render
   // ─────────────────────────────────────────────────────────
+
   return (
     <View style={styles.container}>
       <StatusBar style={isDark ? "light" : "dark"} />
@@ -135,7 +95,6 @@ export default function FlipbookPdfScreen() {
           style={styles.iconBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           accessibilityLabel="ກັບໄປ"
-          accessibilityRole="button"
         >
           <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
         </TouchableOpacity>
@@ -144,121 +103,123 @@ export default function FlipbookPdfScreen() {
           ອ່ານ PDF
         </Text>
 
-        {/* Retry icon — ช่วย re-load ได้เสมอ */}
         <TouchableOpacity
           onPress={loadPdf}
           style={styles.iconBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           accessibilityLabel="ໂຫລດໃໝ່"
-          accessibilityRole="button"
         >
-          <Ionicons
-            name="refresh-outline"
-            size={20}
-            color={colors.text.secondary}
-          />
+          <Ionicons name="refresh-outline" size={20} color={colors.text.secondary} />
         </TouchableOpacity>
       </View>
 
-      {/* ── Loading states (native side) ── */}
-      {(state.status === "loading-url" || state.status === "building-html") && (
+      {/* Loading URL state */}
+      {state.status === "loading-url" && (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>
-            {state.status === "loading-url"
-              ? "ກຳລັງດຶງ URL..."
-              : "ກຳລັງກຽມ viewer..."}
-          </Text>
+          <Text style={styles.loadingText}>ກຳລັງດຶງ URL...</Text>
         </View>
       )}
 
-      {/* ── Error (native side) ── */}
+      {/* Error state */}
       {state.status === "error" && (
         <View style={styles.center}>
-          <Ionicons
-            name="alert-circle-outline"
-            size={52}
-            color={colors.error}
-          />
+          <Ionicons name="alert-circle-outline" size={52} color={colors.error} />
           <Text style={styles.errorTitle}>ໂຫລດ PDF ບໍ່ໄດ້</Text>
           <Text style={styles.errorSub}>{state.message}</Text>
           <TouchableOpacity style={styles.retryBtn} onPress={loadPdf}>
             <Ionicons name="refresh-outline" size={15} color={colors.primary} />
             <Text style={styles.retryText}>ລອງໃໝ່</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => router.back()}
-            style={styles.backLink}
-          >
+          <TouchableOpacity onPress={() => router.back()} style={styles.backLink}>
             <Text style={styles.backLinkText}>ກັບໄປ</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      {/* ── WebView flipbook ── */}
+      {/* PDF Viewer */}
       {state.status === "ready" && (
-        <WebView
-          ref={webViewRef}
-          // inject HTML — baseUrl="about:blank" เพื่อ sandbox
-          source={{ html: state.uri, baseUrl: "https://wpiaynjqnmqimcuhexaq.supabase.co" }}
-          style={styles.webview}
-          // ── Security ──────────────────────────────────
-          originWhitelist={["*"]}
-          allowFileAccess={true}
-          allowUniversalAccessFromFileURLs={true}
-          allowFileAccessFromFileURLs={true}
-          // ── Storage / Cache ───────────────────────────
-          cacheEnabled={false} // ห้าม cache Signed URL
-          incognito={true} // ไม่ share cookies กับ tab อื่น
-          domStorageEnabled={false} // ไม่ต้องการ localStorage
-          // ── Render ────────────────────────────────────
-          javaScriptEnabled={true}
-          // Android: อนุญาต https (Signed URL) จาก WebView context
-          mixedContentMode="compatibility"
-          // iOS: ปิด bounce/scroll ที่ WebView level
-          bounces={false}
-          scrollEnabled={false}
-          allowsBackForwardNavigationGestures={false}
-          // ── Messages from WebView ─────────────────────
-          onMessage={onMessage}
-          // ── Errors ────────────────────────────────────
-          onError={(e) =>
-            setState({
-              status: "error",
-              message: e.nativeEvent.description || "WebView error",
-            })
-          }
-          onHttpError={(e) => {
-            if (e.nativeEvent.statusCode >= 400) {
+        <View style={styles.pdfContainer}>
+          {/* Loading overlay ขณะ PDF กำลังโหลด */}
+          {isLoading && (
+            <View style={styles.pdfLoadingOverlay}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={styles.loadingText}>ກຳລັງໂຫລດ PDF...</Text>
+            </View>
+          )}
+
+          <Pdf
+            ref={pdfRef}
+            source={{
+              uri: state.url,
+              cache: false, // ห้าม cache Signed URL
+            }}
+            style={styles.pdf}
+            // ── Page tracking ──
+            onLoadComplete={(numberOfPages) => {
+              setTotalPages(numberOfPages);
+              setIsLoading(false);
+            }}
+            onPageChanged={(page) => {
+              setCurrentPage(page);
+            }}
+            onError={(error) => {
+              setIsLoading(false);
               setState({
                 status: "error",
-                message: `HTTP ${e.nativeEvent.statusCode}`,
+                message: "ເກີດຂໍ້ຜິດພາດ: " + String(error).substring(0, 100),
               });
-            }
-          }}
-        />
-      )}
+            }}
+            onLoadProgress={() => {
+              // อาจแสดง progress ได้ในอนาคต
+            }}
+            // ── Layout ──
+            horizontal={true}        // swipe ซ้าย-ขวาพลิกหน้า
+            enablePaging={true}      // snap ทีละหน้า
+            fitPolicy={0}            // fit width
+            // ── UI ──
+            showsHorizontalScrollIndicator={false}
+            enableAntialiasing={true}
+            // ── Security ──
+            trustAllCerts={false}
+          />
 
-      {debugMsg ? (
-        <View
-          style={{
-            position: "absolute",
-            bottom: 80,
-            left: 8,
-            right: 8,
-            backgroundColor: "rgba(220,0,0,0.9)",
-            padding: 8,
-            borderRadius: 6,
-            zIndex: 999,
-          }}
-        >
-          <Text
-            style={{ color: "#fff", fontSize: 11, fontFamily: "monospace" }}
-          >
-            {debugMsg}
-          </Text>
+          {/* Controls bar */}
+          {!isLoading && totalPages > 0 && (
+            <View style={styles.controls}>
+              <TouchableOpacity
+                onPress={goToPrev}
+                disabled={currentPage <= 1}
+                style={[styles.navBtn, currentPage <= 1 && styles.navBtnDisabled]}
+                accessibilityLabel="ໜ້າກ່ອນ"
+              >
+                <Ionicons
+                  name="chevron-back"
+                  size={22}
+                  color={currentPage <= 1 ? "rgba(255,255,255,0.3)" : "#fff"}
+                />
+              </TouchableOpacity>
+
+              <Text style={styles.pageInfo}>
+                {currentPage} / {totalPages}
+              </Text>
+
+              <TouchableOpacity
+                onPress={goToNext}
+                disabled={currentPage >= totalPages}
+                style={[styles.navBtn, currentPage >= totalPages && styles.navBtnDisabled]}
+                accessibilityLabel="ໜ້າຕໍ່ໄປ"
+              >
+                <Ionicons
+                  name="chevron-forward"
+                  size={22}
+                  color={currentPage >= totalPages ? "rgba(255,255,255,0.3)" : "#fff"}
+                />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
-      ) : null}
+      )}
     </View>
   );
 }
@@ -268,13 +229,15 @@ export default function FlipbookPdfScreen() {
 // ─────────────────────────────────────────────────────────
 
 function createStyles(
-  colors: ReturnType<typeof useTheme>["colors"],
-  topInset: number,
+  colors: ReturnType<typeof import("@/hooks/useTheme").useTheme>["colors"],
+  topInset: number
 ) {
+  const { width } = Dimensions.get("window");
+
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: colors.background,
+      backgroundColor: "#1a1a1a",
     },
     header: {
       flexDirection: "row",
@@ -293,7 +256,52 @@ function createStyles(
       color: colors.text.primary,
       flex: 1,
     },
-    webview: { flex: 1 },
+    pdfContainer: {
+      flex: 1,
+      position: "relative",
+    },
+    pdf: {
+      flex: 1,
+      width,
+      backgroundColor: "#1a1a1a",
+    },
+    pdfLoadingOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: "#1a1a1a",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: spacing.md,
+      zIndex: 10,
+    },
+    controls: {
+      position: "absolute",
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: 56,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: spacing.lg,
+      backgroundColor: "rgba(0,0,0,0.75)",
+    },
+    navBtn: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: "rgba(255,255,255,0.15)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    navBtnDisabled: {
+      backgroundColor: "rgba(255,255,255,0.05)",
+    },
+    pageInfo: {
+      color: "#ffffff",
+      fontSize: 14,
+      fontWeight: "500",
+      letterSpacing: 0.5,
+    },
     center: {
       flex: 1,
       alignItems: "center",
