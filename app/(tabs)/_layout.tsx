@@ -1,7 +1,7 @@
-import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/hooks/useTheme';
-import { useT } from '@/contexts/LanguageContext';
+import { useT } from "@/contexts/LanguageContext";
+import { useTheme } from "@/hooks/useTheme";
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
 
 export default function TabsLayout() {
   const { colors } = useTheme();
@@ -21,14 +21,16 @@ export default function TabsLayout() {
           height: 65,
           paddingBottom: 10,
           paddingTop: 6,
+          width: "100%", // เพิ่ม
+          left: 0, // เพิ่ม
         },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 9, fontWeight: "600" },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: t('tab_home'),
+          title: t("tab_home"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home-outline" size={size} color={color} />
           ),
@@ -37,37 +39,53 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="research"
         options={{
-          title: t('tab_shelf'),
+          title: t("tab_shelf"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="library-outline" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
+        name="blog"
+        options={{
+          title: t("tab_blog"),
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "newspaper" : "newspaper-outline"}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="favorites"
         options={{
-          title: t('tab_favorites'),
+          title: t("tab_favorites"),
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'heart' : 'heart-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? "heart" : "heart-outline"}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
       <Tabs.Screen
         name="account"
         options={{
-          title: t('tab_settings'),
+          title: t("tab_settings"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="settings-outline" size={size} color={color} />
           ),
         }}
       />
+      {/* Contact: hidden from tab bar, still navigable via router.push */}
       <Tabs.Screen
         name="contact"
         options={{
-          title: t('tab_contact'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="call-outline" size={size} color={color} />
-          ),
+          href: null,
+          title: t("tab_contact"),
         }}
       />
     </Tabs>
