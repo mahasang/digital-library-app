@@ -51,4 +51,6 @@ export const CACHE_KEYS = {
   RESEARCH_LIST: 'research_list',
   FAVORITES: 'favorites_list',
   RESEARCH_DETAIL: (slug: string) => `research_detail_${slug}`,
+  BLOG_LIST: 'blog_list',
+  BLOG_DETAIL: (slug: string) => `blog_detail_${slug}`,
 } as const;

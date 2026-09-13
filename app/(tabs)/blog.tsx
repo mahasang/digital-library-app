@@ -14,27 +14,47 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/useTheme";
 import { useT } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { spacing, typography, radius, shadows } from "@/constants/theme";
 import {
   getPublishedBlogPosts,
   getLocalizedBlogField,
   type BlogPost,
 } from "@/lib/blog";
+import { CACHE_KEYS, getCache, setCache } from "@/lib/cache";
+import { OfflineBanner } from "@/components/ui/OfflineBanner";
 
 export default function BlogTabScreen() {
   const { colors, isDark } = useTheme();
   const t = useT();
   const { language } = useLanguage();
+  const { isOnline } = useNetworkStatus();
   const styles = useMemo(() => createStyles(colors), [colors]);
+
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isFromCache, setIsFromCache] = useState(false);
 
   useEffect(() => {
-    getPublishedBlogPosts(20).then((data) => {
-      setPosts(data);
-      setLoading(false);
-    });
-  }, []);
+    if (isOnline) {
+      getPublishedBlogPosts(20).then((data) => {
+        setPosts(data);
+        setIsFromCache(false);
+        setLoading(false);
+        if (data.length > 0) {
+          setCache(CACHE_KEYS.BLOG_LIST, data);
+        }
+      });
+    } else {
+      getCache<BlogPost[]>(CACHE_KEYS.BLOG_LIST).then((cached) => {
+        if (cached) {
+          setPosts(cached);
+          setIsFromCache(true);
+        }
+        setLoading(false);
+      });
+    }
+  }, [isOnline]);
 
   function renderItem({ item }: { item: BlogPost }) {
     const title = getLocalizedBlogField(item, "title", language);
@@ -88,6 +108,7 @@ export default function BlogTabScreen() {
   return (
     <View style={styles.container}>
       <StatusBar style={isDark ? "light" : "dark"} />
+      <OfflineBanner isOnline={isOnline} />
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.logoBox}>

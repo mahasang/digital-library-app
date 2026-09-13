@@ -19,12 +19,14 @@ import { useTheme } from "@/hooks/useTheme";
 import { useT } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSession } from "@/hooks/useSession";
+import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { spacing, typography, radius } from "@/constants/theme";
 import {
   getBlogPostBySlug,
   getLocalizedBlogField,
   type BlogPost,
 } from "@/lib/blog";
+import { CACHE_KEYS, getCache, setCache } from "@/lib/cache";
 import { supabase } from "@/lib/supabase";
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -59,12 +61,14 @@ export default function BlogDetailScreen() {
   const t = useT();
   const { language } = useLanguage();
   const session = useSession();
+  const { isOnline } = useNetworkStatus();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   // post
   const [post, setPost] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isFromCache, setIsFromCache] = useState(false);
 
   // like
   const [liked, setLiked] = useState(false);
@@ -82,11 +86,22 @@ export default function BlogDetailScreen() {
 
   useEffect(() => {
     if (!slug) return;
-    getBlogPostBySlug(slug).then((data) => {
-      setPost(data);
-      setLoading(false);
-    });
-  }, [slug]);
+
+    if (isOnline) {
+      getBlogPostBySlug(slug).then((data) => {
+        setPost(data);
+        setIsFromCache(false);
+        setLoading(false);
+        if (data) setCache(CACHE_KEYS.BLOG_DETAIL(slug), data);
+      });
+    } else {
+      getCache<BlogPost>(CACHE_KEYS.BLOG_DETAIL(slug)).then((cached) => {
+        setPost(cached);
+        setIsFromCache(Boolean(cached));
+        setLoading(false);
+      });
+    }
+  }, [slug, isOnline]);
 
   // ── Load like + comments after post loaded ────────────────────────────
 
@@ -300,6 +315,12 @@ export default function BlogDetailScreen() {
             </Text>
           )}
           <View style={styles.divider} />
+          {isFromCache && (
+            <View style={styles.cacheBadge}>
+              <Ionicons name="cloud-offline-outline" size={12} color={colors.text.muted} />
+              <Text style={styles.cacheBadgeText}>ສະແດງຂໍ້ມູນທີ່ບັນທຶກໄວ້</Text>
+            </View>
+          )}
           <Text style={styles.content}>{content}</Text>
         </View>
 
@@ -492,6 +513,21 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       marginVertical: spacing.sm,
     },
     content: { ...typography.body, color: colors.text.primary, lineHeight: 28 },
+    cacheBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.xs,
+      backgroundColor: colors.primaryLight,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    cacheBadgeText: {
+      ...typography.caption,
+      color: colors.text.muted,
+      fontSize: 11,
+    },
     emptyText: { ...typography.body, color: colors.text.muted },
     backBtn: {
       marginTop: spacing.md,
