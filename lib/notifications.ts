@@ -76,7 +76,7 @@ export async function getNotificationPreferences() {
 
   const { data } = await supabase
     .from('notification_preferences')
-    .select('new_research_push_enabled, comment_push_enabled, system_push_enabled')
+    .select('new_research_push_enabled, comment_push_enabled, system_push_enabled, new_blog_push_enabled')
     .eq('user_id', user.id)
     .single();
 
@@ -86,11 +86,12 @@ export async function getNotificationPreferences() {
     new_research_push_enabled: true,
     comment_push_enabled: true,
     system_push_enabled: true,
+    new_blog_push_enabled: true,
   };
 }
 
 export async function updateNotificationPreference(
-  key: 'new_research_push_enabled' | 'comment_push_enabled' | 'system_push_enabled',
+  key: 'new_research_push_enabled' | 'comment_push_enabled' | 'system_push_enabled' | 'new_blog_push_enabled',
   value: boolean
 ): Promise<void> {
   const { data: { user } } = await supabase.auth.getUser();

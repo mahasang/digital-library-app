@@ -1094,6 +1094,12 @@ export const translations = {
     en: "System notifications",
     vi: "Thông báo hệ thống",
   },
+  notif_new_blog: {
+    lo: "ບົດຄວາມໃໝ່",
+    th: "บทความใหม่",
+    en: "New blog posts",
+    vi: "Bài viết mới",
+  },
 
   // ── Delete Account ──
   account_delete: {

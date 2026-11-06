@@ -84,6 +84,7 @@ export default function AccountScreen() {
     new_research_push_enabled: boolean;
     comment_push_enabled: boolean;
     system_push_enabled: boolean;
+    new_blog_push_enabled: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -698,6 +699,10 @@ export default function AccountScreen() {
                   {
                     key: "new_research_push_enabled" as const,
                     label: t("notif_new_research"),
+                  },
+                  {
+                    key: "new_blog_push_enabled" as const,
+                    label: t("notif_new_blog"),
                   },
                   {
                     key: "comment_push_enabled" as const,
