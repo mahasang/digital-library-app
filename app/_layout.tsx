@@ -1,10 +1,15 @@
 import { useEffect, useRef } from 'react';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useRootNavigationState } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Notifications from 'expo-notifications';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
-import { registerPushToken, savePushToken, clearPushToken } from '@/lib/notifications';
+import {
+  registerPushToken,
+  savePushToken,
+  clearPushToken,
+  getNotificationRoute,
+} from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
@@ -14,20 +19,39 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const { isOnline } = useNetworkStatus();
   const notificationListener = useRef<Notifications.EventSubscription | undefined>(undefined);
-  const responseListener = useRef<Notifications.EventSubscription | undefined>(undefined);
+  const registeredUserId = useRef<string | null>(null);
+  const handledResponseId = useRef<string | null>(null);
+  const lastResponse = Notifications.useLastNotificationResponse();
+  const navigationState = useRootNavigationState();
 
   useEffect(() => {
     SplashScreen.hideAsync();
 
     // Register push token เมื่อ user login
+    // INITIAL_SESSION = ผู้ใช้ที่ login ค้างไว้ก่อนเปิดแอป (SIGNED_IN ไม่ยิงให้คนกลุ่มนี้)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (event === 'SIGNED_IN' && session) {
-          const token = await registerPushToken();
-          if (token) await savePushToken(token);
+      (event, session) => {
+        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session) {
+          const userId = session.user.id;
+          // กันลงทะเบียนซ้ำเมื่อสอง event ยิงต่อเนื่องในเซสชันเดียวกัน
+          if (registeredUserId.current === userId) return;
+          registeredUserId.current = userId;
+          // เลื่อนออกนอก callback: เรียก supabase.auth.* ภายใน callback ตรง ๆ อาจ deadlock
+          setTimeout(async () => {
+            try {
+              const token = await registerPushToken();
+              if (token) await savePushToken(token);
+            } catch (e) {
+              console.warn('[push] token registration failed:', e);
+              registeredUserId.current = null;
+            }
+          }, 0);
         }
         if (event === 'SIGNED_OUT') {
-          await clearPushToken();
+          registeredUserId.current = null;
+          setTimeout(() => {
+            clearPushToken().catch(() => {});
+          }, 0);
         }
       }
     );
@@ -37,23 +61,26 @@ export default function RootLayout() {
       console.log('Notification received:', notification);
     });
 
-    // Listener: user กด notification
-    responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
-      const data = response.notification.request.content.data;
-      // navigate ตาม data
-      if (data?.research_slug) {
-        router.push(`/research/${data.research_slug}` as any);
-      } else if (data?.screen === 'notifications') {
-        router.push('/notifications' as any);
-      }
-    });
-
     return () => {
       notificationListener.current?.remove();
-      responseListener.current?.remove();
       subscription.unsubscribe();
     };
   }, []);
+
+  // แตะ notification ทั้งตอนแอปเปิดอยู่และตอนแอปถูกปิดสนิท (cold start)
+  // รอ navigator พร้อมก่อน มิฉะนั้น router.push จะใช้ไม่ได้
+  useEffect(() => {
+    if (!lastResponse || !navigationState?.key) return;
+    if (lastResponse.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+
+    const id = lastResponse.notification.request.identifier;
+    if (handledResponseId.current === id) return;
+    handledResponseId.current = id;
+
+    const route = getNotificationRoute(lastResponse.notification.request.content.data);
+    if (route) router.push(route as any);
+    Notifications.clearLastNotificationResponseAsync().catch(() => {});
+  }, [lastResponse, navigationState?.key]);
 
   return (
     <LanguageProvider>

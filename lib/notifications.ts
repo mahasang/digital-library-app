@@ -100,3 +100,35 @@ export async function updateNotificationPreference(
     .from('notification_preferences')
     .upsert({ user_id: user.id, [key]: value }, { onConflict: 'user_id' });
 }
+
+// ---------------------------------------------------------------------------
+// Deep link: แปลง data ของ push notification เป็น route ของแอป
+// ใช้ร่วมกันทั้งตอนแตะขณะแอปเปิดอยู่ และตอน cold start (ดู app/_layout.tsx)
+// ---------------------------------------------------------------------------
+
+// slug ต้องไม่มี / ? # หรือ \ เพื่อกัน path injection จาก payload
+const SAFE_SLUG = /^[^\/?#\\]+$/;
+
+function readSlug(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const slug = value.trim();
+  if (!slug || slug === '.' || slug === '..') return null;
+  return SAFE_SLUG.test(slug) ? slug : null;
+}
+
+export function getNotificationRoute(
+  data: Record<string, unknown> | null | undefined,
+): string | null {
+  if (!data) return null;
+
+  const blogSlug = readSlug(data.blog_slug);
+  if (blogSlug) return `/blog/${blogSlug}`;
+
+  const researchSlug = readSlug(data.research_slug);
+  if (researchSlug) return `/research/${researchSlug}`;
+
+  if (data.screen === 'blog') return '/(tabs)/blog';
+  if (data.screen === 'notifications') return '/notifications';
+
+  return null;
+}
