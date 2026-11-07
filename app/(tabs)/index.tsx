@@ -357,7 +357,7 @@ export default function HomeScreen() {
       >
         {/* ── Hero Banner ── */}
         <LinearGradient
-          colors={isDark ? ["#1e3a5f", "#0f172a"] : ["#185ff2", "#1248c4"]}
+          colors={colors.heroGradient}
           style={styles.hero}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}

@@ -1,19 +1,33 @@
 import { useEffect } from 'react';
 import { ViewStyle } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  useReducedMotion,
+  withTiming,
+} from 'react-native-reanimated';
+import { motion } from '@/constants/theme';
 
 export function FadeInView({
   children, delay = 0, style,
 }: { children: React.ReactNode; delay?: number; style?: ViewStyle }) {
-  const opacity = useSharedValue(0);
-  const translateY = useSharedValue(20);
+  const reduceMotion = useReducedMotion();
+  const opacity = useSharedValue(reduceMotion ? 1 : 0);
+  const translateY = useSharedValue(reduceMotion ? 0 : 20);
 
   useEffect(() => {
-    setTimeout(() => {
-      opacity.value = withTiming(1, { duration: 300 });
-      translateY.value = withTiming(0, { duration: 300 });
+    // ผู้ใช้เปิด "ลดการเคลื่อนไหว": แสดงทันที ไม่มีแอนิเมชัน
+    if (reduceMotion) {
+      opacity.value = 1;
+      translateY.value = 0;
+      return;
+    }
+    const timer = setTimeout(() => {
+      opacity.value = withTiming(1, { duration: motion.duration.base });
+      translateY.value = withTiming(0, { duration: motion.duration.base });
     }, delay);
-  }, [delay, opacity, translateY]);
+    return () => clearTimeout(timer);
+  }, [delay, opacity, translateY, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,

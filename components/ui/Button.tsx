@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
-import { TouchableOpacity, Text, ActivityIndicator, StyleSheet, ViewStyle } from 'react-native';
+import { Text, ActivityIndicator, StyleSheet, ViewStyle } from 'react-native';
 import { radius, typography, spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
+import { PressableScale } from '@/components/ui/PressableScale';
 
 type Variant = 'primary' | 'outline' | 'ghost';
 
@@ -23,18 +24,19 @@ export function Button({
   const isDisabled = disabled || loading;
 
   return (
-    <TouchableOpacity
+    <PressableScale
       onPress={onPress}
       disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled }}
       style={[styles.base, styles[variant], isDisabled && styles.disabled, style]}
-      activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? '#fff' : colors.primary} size="small" />
+        <ActivityIndicator color={variant === 'primary' ? colors.text.inverse : colors.primary} size="small" />
       ) : (
         <Text style={[styles.text, styles[`${variant}Text`]]}>{title}</Text>
       )}
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
