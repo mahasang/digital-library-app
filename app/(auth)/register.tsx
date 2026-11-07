@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView,
-  KeyboardAvoidingView, Platform, Alert, TouchableOpacity,
+  KeyboardAvoidingView, Platform, Alert,
   ActivityIndicator,
 } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -99,12 +100,12 @@ export default function RegisterScreen() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* Back button */}
-      <TouchableOpacity
+      <PressableScale
         style={styles.backBtn}
         onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')}
       >
         <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
-      </TouchableOpacity>
+      </PressableScale>
 
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -175,11 +176,10 @@ export default function RegisterScreen() {
           </View>
 
           {/* Google */}
-          <TouchableOpacity
+          <PressableScale
             style={styles.googleBtn}
             onPress={handleGoogleRegister}
             disabled={googleLoading}
-            activeOpacity={0.8}
           >
             {googleLoading ? (
               <ActivityIndicator size="small" color={colors.text.primary} />
@@ -193,7 +193,7 @@ export default function RegisterScreen() {
                 <Text style={styles.googleBtnText}>{t('register_google')}</Text>
               </>
             )}
-          </TouchableOpacity>
+          </PressableScale>
 
           <Button
             title={t('register_has_account')}

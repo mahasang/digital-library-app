@@ -4,9 +4,10 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
+  
   ActivityIndicator,
 } from "react-native";
+import { PressableScale } from "@/components/ui/PressableScale";
 
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -41,10 +42,9 @@ export default function BlogListScreen() {
     const title = getLocalizedBlogField(item, "title", language);
     const excerpt = getLocalizedBlogField(item, "excerpt", language);
     return (
-      <TouchableOpacity
+      <PressableScale
         style={styles.card}
         onPress={() => router.push(`/blog/${item.slug}` as any)}
-        activeOpacity={0.8}
       >
         {item.cover_image ? (
           <Image
@@ -82,7 +82,7 @@ export default function BlogListScreen() {
               : ""}
           </Text>
         </View>
-      </TouchableOpacity>
+      </PressableScale>
     );
   }
 
@@ -90,9 +90,9 @@ export default function BlogListScreen() {
     <View style={styles.container}>
       <StatusBar style="light" />
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
+        </PressableScale>
         <Text style={styles.headerTitle}>{t("blog_title")}</Text>
         <View style={{ width: 40 }} />
       </View>

@@ -18,9 +18,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
+  
   View,
 } from "react-native";
+import { PressableScale } from "@/components/ui/PressableScale";
 
 export default function LoginScreen() {
   const { colors, isDark } = useTheme();
@@ -87,14 +88,14 @@ export default function LoginScreen() {
       <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* Back button */}
-      <TouchableOpacity
+      <PressableScale
         style={styles.backBtn}
         onPress={() =>
           router.canGoBack() ? router.back() : router.replace("/(tabs)")
         }
       >
         <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
-      </TouchableOpacity>
+      </PressableScale>
 
       <ScrollView
         contentContainerStyle={styles.scroll}
@@ -148,12 +149,12 @@ export default function LoginScreen() {
           />
 
           {/* Forgot password */}
-          <TouchableOpacity
+          <PressableScale
             onPress={handleForgotPassword}
             style={styles.forgotBtn}
           >
             <Text style={styles.forgotText}>{t("login_forgot")}</Text>
-          </TouchableOpacity>
+          </PressableScale>
 
           <Button
             title={t("login_btn")}
@@ -170,11 +171,10 @@ export default function LoginScreen() {
           </View>
 
           {/* Google Sign-In */}
-          <TouchableOpacity
+          <PressableScale
             style={styles.googleBtn}
             onPress={handleGoogleLogin}
             disabled={googleLoading}
-            activeOpacity={0.8}
           >
             {googleLoading ? (
               <ActivityIndicator size="small" color={colors.text.primary} />
@@ -188,7 +188,7 @@ export default function LoginScreen() {
                 <Text style={styles.googleBtnText}>{t("login_google")}</Text>
               </>
             )}
-          </TouchableOpacity>
+          </PressableScale>
 
           <Button
             title={t("login_no_account")}

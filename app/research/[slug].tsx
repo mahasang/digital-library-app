@@ -28,9 +28,9 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
+import { PressableScale } from "@/components/ui/PressableScale";
 
 const COVER_W = 120;
 const COVER_H = Math.round(COVER_W * 1.4);
@@ -74,11 +74,11 @@ function StarRating({
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <TouchableOpacity
+        <PressableScale
           key={i}
           onPress={() => !readonly && onRate?.(i)}
           disabled={readonly}
-          activeOpacity={readonly ? 1 : 0.7}
+          scaleTo={readonly ? 1 : 0.9}
           hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
         >
           <Text
@@ -89,7 +89,7 @@ function StarRating({
           >
             ★
           </Text>
-        </TouchableOpacity>
+        </PressableScale>
       ))}
     </View>
   );
@@ -383,30 +383,30 @@ export default function ResearchDetailScreen() {
 
       {/* ── Sticky Header ── */}
       <View style={styles.stickyHeader}>
-        <TouchableOpacity
+        <PressableScale
           onPress={() => router.back()}
           style={styles.headerBtn}
         >
           <Ionicons name="arrow-back" size={22} color={colors.text.primary} />
-        </TouchableOpacity>
+        </PressableScale>
         <Text style={styles.headerSlug} numberOfLines={1}>
           {item.title_th}
         </Text>
-        <TouchableOpacity onPress={handleShare} style={styles.headerBtn}>
+        <PressableScale onPress={handleShare} style={styles.headerBtn}>
           <Ionicons
             name="share-outline"
             size={22}
             color={colors.text.primary}
           />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handleFavorite} style={styles.headerBtn}>
+        </PressableScale>
+        <PressableScale onPress={handleFavorite} style={styles.headerBtn}>
           <Ionicons
             name={isFavorite ? "heart" : "heart-outline"}
             size={22}
             color={isFavorite ? "#f87171" : colors.text.primary}
           />
           {favCount > 0 && <Text style={styles.favCount}>{favCount}</Text>}
-        </TouchableOpacity>
+        </PressableScale>
       </View>
 
       <ScrollView
@@ -499,7 +499,7 @@ export default function ResearchDetailScreen() {
 
           {/* ── PDF Button ── */}
           {canReadPdf && (
-            <TouchableOpacity
+            <PressableScale
               style={styles.pdfBtn}
               onPress={() => {
                 if (!session) {
@@ -513,11 +513,10 @@ export default function ResearchDetailScreen() {
                 }
                 router.push(`/research/${slug}/pdf` as any);
               }}
-              activeOpacity={0.85}
             >
               <Ionicons name="document-text" size={18} color="#fff" />
               <Text style={styles.pdfBtnText}>{t("detail_read_pdf")}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           )}
 
           {/* ── Details Grid ── */}
@@ -570,7 +569,7 @@ export default function ResearchDetailScreen() {
                 },
               ] as { key: Tab; label: string }[]
             ).map((tab) => (
-              <TouchableOpacity
+              <PressableScale
                 key={tab.key}
                 style={[styles.tab, activeTab === tab.key && styles.tabActive]}
                 onPress={() => setActiveTab(tab.key)}
@@ -583,7 +582,7 @@ export default function ResearchDetailScreen() {
                 >
                   {tab.label}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             ))}
           </View>
 
@@ -621,13 +620,12 @@ export default function ResearchDetailScreen() {
                     style={{ marginTop: spacing.xs }}
                   >
                     {related.map((r) => (
-                      <TouchableOpacity
+                      <PressableScale
                         key={r.id}
                         style={styles.relatedCard}
                         onPress={() =>
                           router.push(`/research/${r.slug}` as any)
                         }
-                        activeOpacity={0.75}
                       >
                         {r.cover_image ? (
                           <Image
@@ -658,7 +656,7 @@ export default function ResearchDetailScreen() {
                         <Text style={styles.relatedTitle} numberOfLines={2}>
                           {r.title_th}
                         </Text>
-                      </TouchableOpacity>
+                      </PressableScale>
                     ))}
                   </ScrollView>
                 </View>
@@ -718,7 +716,7 @@ export default function ResearchDetailScreen() {
                   maxLength={500}
                   editable={!!session}
                 />
-                <TouchableOpacity
+                <PressableScale
                   style={[
                     styles.commentSend,
                     (!commentText.trim() || !session) && { opacity: 0.4 },
@@ -731,7 +729,7 @@ export default function ResearchDetailScreen() {
                   ) : (
                     <Ionicons name="send" size={16} color="#fff" />
                   )}
-                </TouchableOpacity>
+                </PressableScale>
               </View>
 
               {/* Comment list */}
@@ -772,7 +770,7 @@ export default function ResearchDetailScreen() {
                             </Text>
                             {isOwn && !isEditing && (
                               <>
-                                <TouchableOpacity
+                                <PressableScale
                                   onPress={() => {
                                     setEditingCommentId(c.id);
                                     setEditingText(c.content);
@@ -783,8 +781,8 @@ export default function ResearchDetailScreen() {
                                     size={12}
                                     color={colors.text.muted}
                                   />
-                                </TouchableOpacity>
-                                <TouchableOpacity
+                                </PressableScale>
+                                <PressableScale
                                   onPress={() => handleDeleteComment(c.id)}
                                 >
                                   <Ionicons
@@ -792,7 +790,7 @@ export default function ResearchDetailScreen() {
                                     size={12}
                                     color={colors.error}
                                   />
-                                </TouchableOpacity>
+                                </PressableScale>
                               </>
                             )}
                           </View>
@@ -815,7 +813,7 @@ export default function ResearchDetailScreen() {
                                 justifyContent: "flex-end",
                               }}
                             >
-                              <TouchableOpacity
+                              <PressableScale
                                 onPress={() => {
                                   setEditingCommentId(null);
                                   setEditingText("");
@@ -829,8 +827,8 @@ export default function ResearchDetailScreen() {
                                 >
                                   {t("common_cancel")}
                                 </Text>
-                              </TouchableOpacity>
-                              <TouchableOpacity
+                              </PressableScale>
+                              <PressableScale
                                 onPress={() =>
                                   handleEditComment(c.id, editingText)
                                 }
@@ -844,7 +842,7 @@ export default function ResearchDetailScreen() {
                                 >
                                   {t("account_save")}
                                 </Text>
-                              </TouchableOpacity>
+                              </PressableScale>
                             </View>
                           </View>
                         ) : (

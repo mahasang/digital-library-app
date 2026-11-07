@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, TextInput, Text, TouchableOpacity, StyleSheet, TextInputProps } from 'react-native';
+import { View, TextInput, Text, StyleSheet, TextInputProps } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Ionicons } from '@expo/vector-icons';
 import { radius, spacing, typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
@@ -26,13 +27,13 @@ export function Input({ label, error, secureToggle, ...props }: InputProps) {
           {...props}
         />
         {secureToggle && (
-          <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeIcon}>
+          <PressableScale onPress={() => setShowPassword(!showPassword)} style={styles.eyeIcon}>
             <Ionicons
               name={showPassword ? 'eye-off-outline' : 'eye-outline'}
               size={20}
               color={colors.text.secondary}
             />
-          </TouchableOpacity>
+          </PressableScale>
         )}
       </View>
       {error && <Text style={styles.errorText}>{error}</Text>}

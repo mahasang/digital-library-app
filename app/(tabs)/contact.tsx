@@ -13,9 +13,9 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
+import { PressableScale } from "@/components/ui/PressableScale";
 
 export default function ContactScreen() {
   const { colors } = useTheme();
@@ -121,7 +121,7 @@ export default function ContactScreen() {
         <View style={styles.card}>
           {contacts.map((c, i) => (
             <Fragment key={c.title}>
-              <TouchableOpacity style={styles.item} onPress={c.action}>
+              <PressableScale style={styles.item} onPress={c.action}>
                 <View style={styles.iconBox}>
                   <Ionicons
                     name={c.icon as any}
@@ -138,7 +138,7 @@ export default function ContactScreen() {
                   size={16}
                   color={colors.text.muted}
                 />
-              </TouchableOpacity>
+              </PressableScale>
               {i < contacts.length - 1 && <View style={styles.divider} />}
             </Fragment>
           ))}
@@ -158,14 +158,14 @@ export default function ContactScreen() {
                 <Text style={styles.successText}>
                   {t("contact_form_success")}
                 </Text>
-                <TouchableOpacity
+                <PressableScale
                   onPress={() => setSent(false)}
                   style={styles.sendBtn}
                 >
                   <Text style={styles.sendBtnText}>
                     {t("contact_form_send")}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               </View>
             ) : (
               <>
@@ -238,7 +238,7 @@ export default function ContactScreen() {
                   editable={!sending}
                 />
 
-                <TouchableOpacity
+                <PressableScale
                   style={[styles.sendBtn, sending && styles.sendBtnDisabled]}
                   onPress={handleSend}
                   disabled={sending}
@@ -250,7 +250,7 @@ export default function ContactScreen() {
                       {t("contact_form_send")}
                     </Text>
                   )}
-                </TouchableOpacity>
+                </PressableScale>
               </>
             )}
           </View>
@@ -281,12 +281,11 @@ export default function ContactScreen() {
 
         {/* ── ที่อยู่ / Map ── */}
         <Text style={styles.sectionLabel}>{t("contact_location")}</Text>
-        <TouchableOpacity
+        <PressableScale
           style={styles.mapCard}
           onPress={() =>
             Linking.openURL("https://maps.google.com/?q=Vientiane,Laos")
           }
-          activeOpacity={0.8}
         >
           <View style={styles.mapPlaceholder}>
             <Ionicons name="map-outline" size={48} color={colors.primary} />
@@ -304,7 +303,7 @@ export default function ContactScreen() {
               <Text style={styles.itemSub}>{t("contact_open_map")}</Text>
             </View>
           </View>
-        </TouchableOpacity>
+        </PressableScale>
       </ScrollView>
     </View>
   );

@@ -86,12 +86,12 @@ export default function RootLayout() {
     <LanguageProvider>
       <ThemeProvider>
         <OfflineBanner isOnline={isOnline} />
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="research/[slug]" />
           <Stack.Screen name="research/[slug]/pdf" />
-          <Stack.Screen name="search" />
+          <Stack.Screen name="search" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="history" />
           <Stack.Screen name="notifications" />
         </Stack>

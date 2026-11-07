@@ -26,9 +26,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { StaggerItem } from "@/components/ui/StaggerItem";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const H_CARD_WIDTH = 140;
@@ -242,54 +243,55 @@ export default function HomeScreen() {
     });
   }
 
-  const renderHCard = ({ item }: { item: ResearchItem }) => {
+  const renderHCard = ({ item, index }: { item: ResearchItem; index: number }) => {
     const rating = ratings[item.id];
     return (
-      <TouchableOpacity
-        style={styles.hCard}
-        onPress={() => router.push(`/research/${item.slug}` as any)}
-        activeOpacity={0.75}
-      >
-        {item.cover_image ? (
-          <Image
-            source={{ uri: item.cover_image }}
-            style={styles.hCover}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={200}
-          />
-        ) : (
-          <View style={[styles.hCover, styles.hPlaceholder]}>
-            <Ionicons name="document-text" size={32} color={colors.primary} />
-          </View>
-        )}
-        <View style={styles.hInfo}>
-          <Text style={styles.hTitle} numberOfLines={2}>
-            {item.title_th}
-          </Text>
-          {rating && rating.count > 0 && (
-            <RatingBadge score={rating.avg} count={rating.count} />
-          )}
-          {item.views > 0 && (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-                marginTop: 2,
-              }}
-            >
-              <Ionicons name="eye-outline" size={9} color={colors.text.muted} />
-              <Text style={styles.hMeta}>{item.views}</Text>
-              {item.published_at ? (
-                <Text style={[styles.hMeta, { marginLeft: 2 }]}>
-                  {relativeTime(item.published_at)}
-                </Text>
-              ) : null}
+      <StaggerItem index={index}>
+        <PressableScale
+          style={styles.hCard}
+          onPress={() => router.push(`/research/${item.slug}` as any)}
+        >
+          {item.cover_image ? (
+            <Image
+              source={{ uri: item.cover_image }}
+              style={styles.hCover}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={200}
+            />
+          ) : (
+            <View style={[styles.hCover, styles.hPlaceholder]}>
+              <Ionicons name="document-text" size={32} color={colors.primary} />
             </View>
           )}
-        </View>
-      </TouchableOpacity>
+          <View style={styles.hInfo}>
+            <Text style={styles.hTitle} numberOfLines={2}>
+              {item.title_th}
+            </Text>
+            {rating && rating.count > 0 && (
+              <RatingBadge score={rating.avg} count={rating.count} />
+            )}
+            {item.views > 0 && (
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 4,
+                  marginTop: 2,
+                }}
+              >
+                <Ionicons name="eye-outline" size={9} color={colors.text.muted} />
+                <Text style={styles.hMeta}>{item.views}</Text>
+                {item.published_at ? (
+                  <Text style={[styles.hMeta, { marginLeft: 2 }]}>
+                    {relativeTime(item.published_at)}
+                  </Text>
+                ) : null}
+              </View>
+            )}
+          </View>
+        </PressableScale>
+      </StaggerItem>
     );
   };
 
@@ -316,9 +318,8 @@ export default function HomeScreen() {
 
         {/* Avatar หรือ icon ถ้าไม่ login */}
         {session ? (
-          <TouchableOpacity
+          <PressableScale
             onPress={() => router.push("/(tabs)/account" as any)}
-            activeOpacity={0.8}
           >
             {profile?.avatar_url ? (
               <Image
@@ -332,15 +333,14 @@ export default function HomeScreen() {
                 <Text style={styles.avatarText}>{initials || "👤"}</Text>
               </View>
             )}
-          </TouchableOpacity>
+          </PressableScale>
         ) : (
-          <TouchableOpacity
+          <PressableScale
             style={styles.loginBtn}
             onPress={() => router.push("/(auth)/login" as any)}
-            activeOpacity={0.8}
           >
             <Ionicons name="person-outline" size={20} color={colors.primary} />
-          </TouchableOpacity>
+          </PressableScale>
         )}
       </View>
 
@@ -367,12 +367,12 @@ export default function HomeScreen() {
             <Text style={styles.heroSubtitle}>
               ຄົ້ນຫາງານວິໄຈກວ່າ {stats.research} ລາຍການ
             </Text>
-            <TouchableOpacity
+            <PressableScale
               style={styles.heroBtn}
               onPress={() => router.push("/search")}
             >
               <Text style={styles.heroBtnText}>{t("home_search_btn")}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
           <Ionicons
             name="library"
@@ -420,11 +420,11 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t("home_popular")}</Text>
             {popularTotal > 10 && (
-              <TouchableOpacity
+              <PressableScale
                 onPress={() => router.push("/(tabs)/research" as any)}
               >
                 <Text style={styles.seeAll}>{t("home_see_more")}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             )}
           </View>
           {popular.length === 0 ? (
@@ -459,11 +459,11 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t("home_latest")}</Text>
             {latestTotal > 10 && (
-              <TouchableOpacity
+              <PressableScale
                 onPress={() => router.push("/(tabs)/research" as any)}
               >
                 <Text style={styles.seeAll}>{t("home_see_more")}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             )}
           </View>
           {latest.length === 0 ? (

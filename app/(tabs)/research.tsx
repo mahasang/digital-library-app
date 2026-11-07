@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, ScrollView,
-  TouchableOpacity, ActivityIndicator,
+  ActivityIndicator,
   Dimensions,
 } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { StaggerItem } from '@/components/ui/StaggerItem';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -102,36 +104,37 @@ export default function ShelfScreen() {
   }, [isOnline]);
 
   // Card แนวนอน
-  const renderHCard = ({ item }: { item: ResearchItem }) => (
-    <TouchableOpacity
-      style={styles.hCard}
-      onPress={() => router.push(`/research/${item.slug}` as any)}
-      activeOpacity={0.75}
-    >
-      {item.cover_image ? (
-        <Image
-          source={{ uri: item.cover_image }}
-          style={styles.hCover}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          transition={200}
-        />
-      ) : (
-        <View style={[styles.hCover, styles.hPlaceholder]}>
-          <Ionicons name="document-text" size={24} color={colors.primary} />
+  const renderHCard = ({ item, index }: { item: ResearchItem; index: number }) => (
+    <StaggerItem index={index}>
+      <PressableScale
+        style={styles.hCard}
+        onPress={() => router.push(`/research/${item.slug}` as any)}
+      >
+        {item.cover_image ? (
+          <Image
+            source={{ uri: item.cover_image }}
+            style={styles.hCover}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={200}
+          />
+        ) : (
+          <View style={[styles.hCover, styles.hPlaceholder]}>
+            <Ionicons name="document-text" size={24} color={colors.primary} />
+          </View>
+        )}
+        <View style={styles.hInfo}>
+          <Text style={styles.hTitle} numberOfLines={2}>{item.title_th}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
+            <Ionicons name="eye-outline" size={9} color={colors.text.muted} />
+            <Text style={styles.hMeta}>{item.views}</Text>
+            {item.published_at ? (
+              <Text style={[styles.hMeta, { marginLeft: 2 }]}>{relativeTime(item.published_at)}</Text>
+            ) : null}
+          </View>
         </View>
-      )}
-      <View style={styles.hInfo}>
-        <Text style={styles.hTitle} numberOfLines={2}>{item.title_th}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
-          <Ionicons name="eye-outline" size={9} color={colors.text.muted} />
-          <Text style={styles.hMeta}>{item.views}</Text>
-          {item.published_at ? (
-            <Text style={[styles.hMeta, { marginLeft: 2 }]}>{relativeTime(item.published_at)}</Text>
-          ) : null}
-        </View>
-      </View>
-    </TouchableOpacity>
+      </PressableScale>
+    </StaggerItem>
   );
 
   // Section header พร้อมปุ่ม ເບິ່ງທັງໝົດ
@@ -147,9 +150,9 @@ export default function ShelfScreen() {
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{title}</Text>
       {total > 10 && onSeeAll && (
-        <TouchableOpacity onPress={onSeeAll}>
+        <PressableScale onPress={onSeeAll}>
           <Text style={styles.seeAll}>{t('shelf_see_all')}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       )}
     </View>
   );
@@ -161,13 +164,13 @@ export default function ShelfScreen() {
       {/* ── Header ── */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{t('shelf_title')}</Text>
-        <TouchableOpacity
+        <PressableScale
           style={styles.searchBtn}
           onPress={() => router.push('/search')}
         >
           <Text style={styles.searchLabel}>{t('shelf_search')}</Text>
           <Ionicons name="search-outline" size={20} color={colors.primary} />
-        </TouchableOpacity>
+        </PressableScale>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -243,11 +246,10 @@ export default function ShelfScreen() {
               }, []).map((row, rowIdx) => (
                 <View key={rowIdx} style={styles.row}>
                   {row.map(item => (
-                    <TouchableOpacity
+                    <PressableScale
                       key={item.id}
                       style={[styles.bookCard, { width: CARD_WIDTH }]}
                       onPress={() => router.push(`/research/${item.slug}` as any)}
-                      activeOpacity={0.75}
                     >
                       {item.cover_image ? (
                         <Image
@@ -269,7 +271,7 @@ export default function ShelfScreen() {
                           <Text style={styles.hMeta}>{item.views}</Text>
                         </View>
                       </View>
-                    </TouchableOpacity>
+                    </PressableScale>
                   ))}
                   {/* เติม placeholder ถ้าแถวสุดท้ายไม่เต็ม */}
                   {row.length < NUM_COLUMNS &&

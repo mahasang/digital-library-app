@@ -4,9 +4,10 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
+import { PressableScale } from "@/components/ui/PressableScale";
+import { StaggerItem } from "@/components/ui/StaggerItem";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -56,52 +57,53 @@ export default function BlogTabScreen() {
     }
   }, [isOnline]);
 
-  function renderItem({ item }: { item: BlogPost }) {
+  function renderItem({ item, index }: { item: BlogPost; index: number }) {
     const title = getLocalizedBlogField(item, "title", language);
     const excerpt = getLocalizedBlogField(item, "excerpt", language);
     return (
-      <TouchableOpacity
-        style={styles.card}
-        onPress={() => router.push(`/blog/${item.slug}` as any)}
-        activeOpacity={0.8}
-      >
-        {item.cover_image ? (
-          <Image
-            source={{ uri: item.cover_image }}
-            style={styles.cover}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={200}
-          />
-        ) : (
-          <View style={[styles.cover, styles.coverPlaceholder]}>
-            <Ionicons
-              name="newspaper-outline"
-              size={32}
-              color={colors.primary}
+      <StaggerItem index={index}>
+        <PressableScale
+          style={styles.card}
+          onPress={() => router.push(`/blog/${item.slug}` as any)}
+        >
+          {item.cover_image ? (
+            <Image
+              source={{ uri: item.cover_image }}
+              style={styles.cover}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={200}
             />
-          </View>
-        )}
-        <View style={styles.cardBody}>
-          <Text style={styles.cardTitle} numberOfLines={2}>
-            {title || item.slug}
-          </Text>
-          {!!excerpt && (
-            <Text style={styles.cardExcerpt} numberOfLines={3}>
-              {excerpt}
-            </Text>
+          ) : (
+            <View style={[styles.cover, styles.coverPlaceholder]}>
+              <Ionicons
+                name="newspaper-outline"
+                size={32}
+                color={colors.primary}
+              />
+            </View>
           )}
-          <Text style={styles.cardDate}>
-            {item.published_at
-              ? new Date(item.published_at).toLocaleDateString("lo-LA", {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })
-              : ""}
-          </Text>
-        </View>
-      </TouchableOpacity>
+          <View style={styles.cardBody}>
+            <Text style={styles.cardTitle} numberOfLines={2}>
+              {title || item.slug}
+            </Text>
+            {!!excerpt && (
+              <Text style={styles.cardExcerpt} numberOfLines={3}>
+                {excerpt}
+              </Text>
+            )}
+            <Text style={styles.cardDate}>
+              {item.published_at
+                ? new Date(item.published_at).toLocaleDateString("lo-LA", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })
+                : ""}
+            </Text>
+          </View>
+        </PressableScale>
+      </StaggerItem>
     );
   }
 

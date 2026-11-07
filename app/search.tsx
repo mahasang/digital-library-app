@@ -1,8 +1,9 @@
 import {
   View, Text, StyleSheet, FlatList, TextInput,
-  TouchableOpacity, ScrollView, ActivityIndicator,
+  ScrollView, ActivityIndicator,
   Dimensions, Modal,
 } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -179,10 +180,9 @@ export default function SearchScreen() {
   }, []);
 
   const renderBook = ({ item }: { item: ResearchItem }) => (
-    <TouchableOpacity
+    <PressableScale
       style={[styles.bookCard, { width: CARD_WIDTH }]}
       onPress={() => router.push(`/research/${item.slug}` as any)}
-      activeOpacity={0.75}
     >
       {item.cover_image ? (
         <Image
@@ -208,7 +208,7 @@ export default function SearchScreen() {
           ) : null}
         </View>
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 
   // Pagination bar
@@ -232,20 +232,20 @@ export default function SearchScreen() {
     return (
       <View style={styles.pagination}>
         {/* Prev */}
-        <TouchableOpacity
+        <PressableScale
           style={[styles.pageBtn, page === 1 && styles.pageBtnDisabled]}
           onPress={() => handlePage(page - 1)}
           disabled={page === 1}
         >
           <Ionicons name="chevron-back" size={16} color={page === 1 ? colors.text.muted : colors.primary} />
-        </TouchableOpacity>
+        </PressableScale>
 
         {/* Page numbers */}
         {pages.map((p, idx) =>
           p === '...' ? (
             <Text key={`dots-${idx}`} style={styles.pageDots}>…</Text>
           ) : (
-            <TouchableOpacity
+            <PressableScale
               key={p}
               style={[styles.pageBtn, p === page && styles.pageBtnActive]}
               onPress={() => handlePage(p as number)}
@@ -253,18 +253,18 @@ export default function SearchScreen() {
               <Text style={[styles.pageNum, p === page && styles.pageNumActive]}>
                 {p}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           )
         )}
 
         {/* Next */}
-        <TouchableOpacity
+        <PressableScale
           style={[styles.pageBtn, page === totalPages && styles.pageBtnDisabled]}
           onPress={() => handlePage(page + 1)}
           disabled={page === totalPages}
         >
           <Ionicons name="chevron-forward" size={16} color={page === totalPages ? colors.text.muted : colors.primary} />
-        </TouchableOpacity>
+        </PressableScale>
       </View>
     );
   };
@@ -275,9 +275,9 @@ export default function SearchScreen() {
 
       {/* ── Header ── */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
+        </PressableScale>
         <View style={styles.searchBar}>
           <Ionicons name="search-outline" size={16} color={colors.text.muted} />
           <TextInput
@@ -290,12 +290,12 @@ export default function SearchScreen() {
             returnKeyType="search"
           />
           {searchInput.length > 0 && (
-            <TouchableOpacity onPress={clearSearch}>
+            <PressableScale onPress={clearSearch}>
               <Ionicons name="close-circle" size={16} color={colors.text.muted} />
-            </TouchableOpacity>
+            </PressableScale>
           )}
         </View>
-        <TouchableOpacity
+        <PressableScale
           style={styles.filterBtn}
           onPress={() => setFilterVisible(true)}
         >
@@ -305,7 +305,7 @@ export default function SearchScreen() {
               <Text style={styles.filterBadgeText}>{activeFilters}</Text>
             </View>
           )}
-        </TouchableOpacity>
+        </PressableScale>
       </View>
 
       {/* ── Category tabs พร้อม count ── */}
@@ -316,28 +316,26 @@ export default function SearchScreen() {
           contentContainerStyle={styles.tabs}
         >
           {/* ທັງໝົດ */}
-          <TouchableOpacity
+          <PressableScale
             style={[styles.tab, !selectedCategory && styles.tabActive]}
             onPress={() => handleCategory(null)}
-            activeOpacity={0.8}
           >
             <Text style={[styles.tabText, !selectedCategory && styles.tabTextActive]}>
               {t('search_all')}{allTotal > 0 ? ` (${allTotal})` : ''}
             </Text>
-          </TouchableOpacity>
+          </PressableScale>
 
           {/* หมวดหมู่ */}
           {categories.map((cat) => (
-            <TouchableOpacity
+            <PressableScale
               key={cat.id}
               style={[styles.tab, selectedCategory === cat.slug && styles.tabActive]}
               onPress={() => handleCategory(cat.slug)}
-              activeOpacity={0.8}
             >
               <Text style={[styles.tabText, selectedCategory === cat.slug && styles.tabTextActive]}>
                 {cat.name_th}{cat.count != null ? ` (${cat.count})` : ''}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           ))}
         </ScrollView>
       </View>
@@ -381,9 +379,9 @@ export default function SearchScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t('filter_title')}</Text>
-              <TouchableOpacity onPress={() => setFilterVisible(false)}>
+              <PressableScale onPress={() => setFilterVisible(false)}>
                 <Ionicons name="close" size={24} color={colors.text.primary} />
-              </TouchableOpacity>
+              </PressableScale>
             </View>
 
             {/* Sort */}
@@ -394,7 +392,7 @@ export default function SearchScreen() {
                 { key: 'views', label: t('filter_popular') },
                 { key: 'downloads', label: t('filter_downloads') },
               ] as const).map(opt => (
-                <TouchableOpacity
+                <PressableScale
                   key={opt.key}
                   style={[styles.chip, sortBy === opt.key && styles.chipActive]}
                   onPress={() => setSortBy(opt.key)}
@@ -402,7 +400,7 @@ export default function SearchScreen() {
                   <Text style={[styles.chipText, sortBy === opt.key && styles.chipTextActive]}>
                     {opt.label}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               ))}
             </View>
 
@@ -415,7 +413,7 @@ export default function SearchScreen() {
                 { key: 'read_only', label: t('filter_readonly') },
                 { key: 'metadata_only', label: t('filter_meta') },
               ]).map(opt => (
-                <TouchableOpacity
+                <PressableScale
                   key={opt.key}
                   style={[styles.chip, accessLevel === opt.key && styles.chipActive]}
                   onPress={() => setAccessLevel(opt.key)}
@@ -423,7 +421,7 @@ export default function SearchScreen() {
                   <Text style={[styles.chipText, accessLevel === opt.key && styles.chipTextActive]}>
                     {opt.label}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               ))}
             </View>
 
@@ -453,7 +451,7 @@ export default function SearchScreen() {
 
             {/* Apply + Reset */}
             <View style={styles.filterActions}>
-              <TouchableOpacity
+              <PressableScale
                 style={styles.resetBtn}
                 onPress={() => {
                   setSortBy('latest');
@@ -466,8 +464,8 @@ export default function SearchScreen() {
                 }}
               >
                 <Text style={styles.resetText}>{t('filter_reset')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+              </PressableScale>
+              <PressableScale
                 style={styles.applyBtn}
                 onPress={() => {
                   const count = [
@@ -482,7 +480,7 @@ export default function SearchScreen() {
                 }}
               >
                 <Text style={styles.applyText}>{t('filter_apply')}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             </View>
           </View>
         </View>

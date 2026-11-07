@@ -8,9 +8,9 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
+import { PressableScale } from "@/components/ui/PressableScale";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -254,9 +254,9 @@ export default function BlogDetailScreen() {
       <View style={[styles.container, styles.center]}>
         <Ionicons name="alert-circle-outline" size={48} color={colors.text.muted} />
         <Text style={styles.emptyText}>ບໍ່ພົບບົດຄວາມ</Text>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
           <Text style={styles.backBtnText}>{t("blog_back")}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
     );
   }
@@ -276,9 +276,9 @@ export default function BlogDetailScreen() {
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.headerBack}>
+        <PressableScale onPress={() => router.back()} style={styles.headerBack}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
+        </PressableScale>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {title}
         </Text>
@@ -326,11 +326,10 @@ export default function BlogDetailScreen() {
 
         {/* ── Like button ─────────────────────────────────────────────── */}
         <View style={styles.likeRow}>
-          <TouchableOpacity
+          <PressableScale
             style={[styles.likeBtn, liked && styles.likeBtnActive]}
             onPress={handleLike}
             disabled={likeLoading}
-            activeOpacity={0.7}
           >
             {likeLoading ? (
               <ActivityIndicator size="small" color={liked ? "#fff" : colors.primary} />
@@ -349,7 +348,7 @@ export default function BlogDetailScreen() {
                 ({likeCount})
               </Text>
             )}
-          </TouchableOpacity>
+          </PressableScale>
         </View>
 
         {/* ── Comments ────────────────────────────────────────────────── */}
@@ -372,7 +371,7 @@ export default function BlogDetailScreen() {
               maxLength={1000}
               editable={!!session}
             />
-            <TouchableOpacity
+            <PressableScale
               style={[
                 styles.commentSend,
                 (!commentText.trim() || !session) && { opacity: 0.4 },
@@ -385,7 +384,7 @@ export default function BlogDetailScreen() {
               ) : (
                 <Ionicons name="send" size={16} color="#fff" />
               )}
-            </TouchableOpacity>
+            </PressableScale>
           </View>
 
           {/* Comment list */}
@@ -420,17 +419,17 @@ export default function BlogDetailScreen() {
                         <Text style={styles.commentTime}>{timeAgo(c.created_at)}</Text>
                         {isOwn && !isEditing && (
                           <>
-                            <TouchableOpacity
+                            <PressableScale
                               onPress={() => {
                                 setEditingId(c.id);
                                 setEditingText(c.content);
                               }}
                             >
                               <Ionicons name="pencil" size={12} color={colors.text.muted} />
-                            </TouchableOpacity>
-                            <TouchableOpacity onPress={() => handleDeleteComment(c.id)}>
+                            </PressableScale>
+                            <PressableScale onPress={() => handleDeleteComment(c.id)}>
                               <Ionicons name="trash-outline" size={12} color={colors.error} />
-                            </TouchableOpacity>
+                            </PressableScale>
                           </>
                         )}
                       </View>
@@ -447,7 +446,7 @@ export default function BlogDetailScreen() {
                           autoFocus
                         />
                         <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
-                          <TouchableOpacity
+                          <PressableScale
                             onPress={() => {
                               setEditingId(null);
                               setEditingText("");
@@ -456,14 +455,14 @@ export default function BlogDetailScreen() {
                             <Text style={{ fontSize: 12, color: colors.text.muted }}>
                               ຍົກເລີກ
                             </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
+                          </PressableScale>
+                          <PressableScale
                             onPress={() => handleEditComment(c.id, editingText)}
                           >
                             <Text style={{ fontSize: 12, color: colors.primary, fontWeight: "600" }}>
                               ບັນທຶກ
                             </Text>
-                          </TouchableOpacity>
+                          </PressableScale>
                         </View>
                       </View>
                     ) : (

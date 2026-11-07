@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity,
+  View, Text, StyleSheet,
   KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -41,12 +42,12 @@ export default function ForgotPasswordScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <TouchableOpacity
+      <PressableScale
         style={styles.backBtn}
         onPress={() => router.canGoBack() ? router.back() : router.replace('/(auth)/login' as any)}
       >
         <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
-      </TouchableOpacity>
+      </PressableScale>
 
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.logoArea}>

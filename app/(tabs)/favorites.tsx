@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList,
-  TouchableOpacity, RefreshControl,
+  RefreshControl,
   Animated, PanResponder, Alert,
 } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -80,10 +81,10 @@ function SwipeableCard({
     <View style={{ position: 'relative', marginBottom: spacing.sm }}>
       {/* พื้นหลังแดง */}
       <View style={styles.swipeBg}>
-        <TouchableOpacity onPress={handleRemove} style={styles.swipeAction}>
+        <PressableScale onPress={handleRemove} style={styles.swipeAction}>
           <Ionicons name="trash-outline" size={22} color="#fff" />
           <Text style={styles.swipeText}>{t('common_delete')}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
       {/* Card */}
       <Animated.View
@@ -94,7 +95,7 @@ function SwipeableCard({
           Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
         }}
       >
-        <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
+        <PressableScale style={styles.card} onPress={onPress}>
           <View style={styles.coverArea}>
             {item.cover_image ? (
               <Image
@@ -132,7 +133,7 @@ function SwipeableCard({
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </PressableScale>
       </Animated.View>
     </View>
   );
@@ -219,7 +220,7 @@ export default function FavoritesScreen() {
         <View style={styles.sortBar}>
           <Text style={styles.sortLabel}>{t('fav_sort_by')}</Text>
           {(['latest', 'name'] as SortKey[]).map(s => (
-            <TouchableOpacity
+            <PressableScale
               key={s}
               style={[styles.sortBtn, sort === s && styles.sortBtnActive]}
               onPress={() => setSort(s)}
@@ -227,7 +228,7 @@ export default function FavoritesScreen() {
               <Text style={[styles.sortBtnText, sort === s && styles.sortBtnTextActive]}>
                 {s === 'latest' ? t('fav_sort_latest') : t('fav_sort_name')}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           ))}
         </View>
       )}

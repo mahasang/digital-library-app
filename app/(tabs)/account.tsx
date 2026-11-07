@@ -29,9 +29,9 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TouchableOpacity,
   View
 } from "react-native";
+import { PressableScale } from "@/components/ui/PressableScale";
 
 // date_of_birth เก็บเป็น 'YYYY-MM-DD' string — แปลงผ่าน getFullYear/getMonth/getDate
 // แทน toISOString()/new Date(string) ตรงๆ เพื่อไม่ให้เลื่อนวันจาก UTC conversion
@@ -102,7 +102,7 @@ export default function AccountScreen() {
         <StatusBar style={isDark ? "light" : "dark"} />
         <View style={styles.header}>
           <Text style={styles.headerTitle}>{t("tab_settings")}</Text>
-          <TouchableOpacity
+          <PressableScale
             onPress={() => router.push("/notifications" as any)}
             style={styles.notifBtn}
           >
@@ -111,7 +111,7 @@ export default function AccountScreen() {
               size={22}
               color={colors.primary}
             />
-          </TouchableOpacity>
+          </PressableScale>
         </View>
         <ScrollView contentContainerStyle={styles.scroll}>
           {/* Login/Register Card */}
@@ -125,20 +125,20 @@ export default function AccountScreen() {
             </View>
             <Text style={styles.loginCardTitle}>{t("account_guest")}</Text>
             <Text style={styles.loginCardSub}>{t("account_guest_sub")}</Text>
-            <TouchableOpacity
+            <PressableScale
               style={styles.loginCardBtn}
               onPress={() => router.push("/(auth)/login")}
             >
               <Text style={styles.loginCardBtnText}>{t("login_btn")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </PressableScale>
+            <PressableScale
               style={styles.loginCardBtnOutline}
               onPress={() => router.push("/(auth)/register")}
             >
               <Text style={styles.loginCardBtnOutlineText}>
                 {t("register_btn")}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
 
           {/* Settings card สำหรับ guest */}
@@ -149,7 +149,7 @@ export default function AccountScreen() {
               <Text style={styles.menuText}>{t("account_theme")}</Text>
               <View style={styles.themeButtons}>
                 {(["light", "system", "dark"] as const).map((m) => (
-                  <TouchableOpacity
+                  <PressableScale
                     key={m}
                     onPress={() => setTheme(m)}
                     style={[
@@ -165,7 +165,7 @@ export default function AccountScreen() {
                     >
                       {m === "light" ? "☀️" : m === "dark" ? "🌙" : "⚙️"}
                     </Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 ))}
               </View>
             </View>
@@ -180,7 +180,7 @@ export default function AccountScreen() {
               <Text style={styles.menuText}>{t("account_language")}</Text>
               <View style={styles.themeButtons}>
                 {(["lo", "th", "en", "vi"] as AppLanguage[]).map((lang) => (
-                  <TouchableOpacity
+                  <PressableScale
                     key={lang}
                     onPress={() => setLanguage(lang)}
                     style={[
@@ -205,7 +205,7 @@ export default function AccountScreen() {
                             ? "EN"
                             : "VI"}
                     </Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 ))}
               </View>
             </View>
@@ -214,7 +214,7 @@ export default function AccountScreen() {
           {/* ── About section ── */}
           <View style={styles.menuCard}>
             {/* Privacy Policy */}
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() =>
                 Linking.openURL(
@@ -233,12 +233,12 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.divider} />
 
             {/* Terms of Service */}
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() =>
                 Linking.openURL(
@@ -257,12 +257,12 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.divider} />
 
             {/* Rate the app */}
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() =>
                 Linking.openURL(
@@ -281,12 +281,12 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.divider} />
 
             {/* Report bug */}
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() =>
                 Linking.openURL(
@@ -301,7 +301,7 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.divider} />
 
@@ -501,7 +501,7 @@ export default function AccountScreen() {
 
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{t("account_title")}</Text>
-        <TouchableOpacity
+        <PressableScale
           onPress={() => router.push("/notifications" as any)}
           style={styles.notifBtn}
         >
@@ -510,7 +510,7 @@ export default function AccountScreen() {
             size={22}
             color={colors.primary}
           />
-        </TouchableOpacity>
+        </PressableScale>
       </View>
 
       <ScrollView
@@ -519,7 +519,7 @@ export default function AccountScreen() {
       >
         <FadeInView style={styles.fadeGroup}>
           <View style={styles.profileCard}>
-            <TouchableOpacity
+            <PressableScale
               onPress={pickAndUploadAvatar}
               disabled={avatarLoading}
               style={styles.avatarWrap}
@@ -540,7 +540,7 @@ export default function AccountScreen() {
               <View style={styles.avatarEditBadge}>
                 <Ionicons name="camera" size={12} color="#fff" />
               </View>
-            </TouchableOpacity>
+            </PressableScale>
             <View style={styles.profileInfo}>
               <Text style={styles.fullName}>
                 {profile?.full_name ?? t("account_no_name")}
@@ -554,13 +554,13 @@ export default function AccountScreen() {
                 </View>
               )}
             </View>
-            <TouchableOpacity style={styles.editProfileBtn} onPress={openEdit}>
+            <PressableScale style={styles.editProfileBtn} onPress={openEdit}>
               <Ionicons
                 name="pencil-outline"
                 size={18}
                 color={colors.primary}
               />
-            </TouchableOpacity>
+            </PressableScale>
           </View>
 
           {profile?.organization_name && (
@@ -575,7 +575,7 @@ export default function AccountScreen() {
           )}
 
           <View style={styles.menuCard}>
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() => router.push("/favorites" as any)}
             >
@@ -586,9 +586,9 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
             <View style={styles.divider} />
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() => router.push("/history" as any)}
             >
@@ -599,9 +599,9 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
             <View style={styles.divider} />
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() => setPwVisible(true)}
             >
@@ -616,14 +616,14 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
             <View style={styles.divider} />
             <View style={styles.menuItem}>
               <Ionicons name="moon-outline" size={20} color={colors.primary} />
               <Text style={styles.menuText}>{t("account_theme")}</Text>
               <View style={styles.themeButtons}>
                 {(["light", "system", "dark"] as const).map((m) => (
-                  <TouchableOpacity
+                  <PressableScale
                     key={m}
                     onPress={() => setTheme(m)}
                     style={[
@@ -639,7 +639,7 @@ export default function AccountScreen() {
                     >
                       {m === "light" ? "☀️" : m === "dark" ? "🌙" : "⚙️"}
                     </Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 ))}
               </View>
             </View>
@@ -653,7 +653,7 @@ export default function AccountScreen() {
               <Text style={styles.menuText}>{t("account_language")}</Text>
               <View style={styles.themeButtons}>
                 {(["lo", "th", "en", "vi"] as AppLanguage[]).map((lang) => (
-                  <TouchableOpacity
+                  <PressableScale
                     key={lang}
                     onPress={() => setLanguage(lang)}
                     style={[
@@ -678,7 +678,7 @@ export default function AccountScreen() {
                             ? "EN"
                             : "VI"}
                     </Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 ))}
               </View>
             </View>
@@ -752,7 +752,7 @@ export default function AccountScreen() {
           {/* ── About section ── */}
           <View style={styles.menuCard}>
             {/* Privacy Policy */}
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() =>
                 Linking.openURL(
@@ -771,12 +771,12 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.divider} />
 
             {/* Terms of Service */}
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() =>
                 Linking.openURL(
@@ -795,12 +795,12 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.divider} />
 
             {/* Rate the app */}
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() =>
                 Linking.openURL(
@@ -819,12 +819,12 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.divider} />
 
             {/* Report bug */}
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={() =>
                 Linking.openURL(
@@ -839,7 +839,7 @@ export default function AccountScreen() {
                 size={16}
                 color={colors.text.muted}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             <View style={styles.divider} />
 
@@ -855,7 +855,7 @@ export default function AccountScreen() {
             </View>
 
             <View style={styles.divider} />
-            <TouchableOpacity
+            <PressableScale
               style={styles.menuItem}
               onPress={handleDeleteAccount}
             >
@@ -863,7 +863,7 @@ export default function AccountScreen() {
               <Text style={[styles.menuText, { color: colors.error }]}>
                 {t("account_delete")}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
 
           <Button
@@ -882,9 +882,9 @@ export default function AccountScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t("account_edit")}</Text>
-              <TouchableOpacity onPress={() => setEditVisible(false)}>
+              <PressableScale onPress={() => setEditVisible(false)}>
                 <Ionicons name="close" size={24} color={colors.text.primary} />
-              </TouchableOpacity>
+              </PressableScale>
             </View>
             <Text style={styles.modalLabel}>{t("field_fullname")}</Text>
             <RNTextInput
@@ -912,7 +912,7 @@ export default function AccountScreen() {
               keyboardType="phone-pad"
             />
             <Text style={styles.modalLabel}>{t("field_dob")}</Text>
-            <TouchableOpacity
+            <PressableScale
               style={styles.datePickerBtn}
               onPress={() => setShowDatePicker(true)}
             >
@@ -931,7 +931,7 @@ export default function AccountScreen() {
                 size={18}
                 color={colors.primary}
               />
-            </TouchableOpacity>
+            </PressableScale>
 
             {/* Android — calendar grid แสดงทันที */}
             {showDatePicker && Platform.OS === 'android' && (
@@ -958,12 +958,12 @@ export default function AccountScreen() {
                 <View style={styles.iosPickerOverlay}>
                   <View style={styles.iosPickerContainer}>
                     <View style={styles.iosPickerHeader}>
-                      <TouchableOpacity onPress={() => setShowDatePicker(false)}>
+                      <PressableScale onPress={() => setShowDatePicker(false)}>
                         <Text style={styles.iosPickerCancel}>{t('common_cancel')}</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={() => setShowDatePicker(false)}>
+                      </PressableScale>
+                      <PressableScale onPress={() => setShowDatePicker(false)}>
                         <Text style={styles.iosPickerDone}>{t('common_ok')}</Text>
-                      </TouchableOpacity>
+                      </PressableScale>
                     </View>
                     <DateTimePicker
                       value={editDate ?? new Date(2000, 0, 1)}
@@ -1004,9 +1004,9 @@ export default function AccountScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t("account_change_pw")}</Text>
-              <TouchableOpacity onPress={() => setPwVisible(false)}>
+              <PressableScale onPress={() => setPwVisible(false)}>
                 <Ionicons name="close" size={24} color={colors.text.primary} />
-              </TouchableOpacity>
+              </PressableScale>
             </View>
             <Text style={styles.modalLabel}>{t("pw_current")}</Text>
             <RNTextInput

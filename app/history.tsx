@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet,
-  TouchableOpacity, RefreshControl, Alert,
+  RefreshControl, Alert,
   Animated, PanResponder, SectionList,
 } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -97,10 +98,10 @@ function SwipeableHistoryCard({
   return (
     <View style={{ position: 'relative', marginBottom: spacing.sm }}>
       <View style={styles.swipeBg}>
-        <TouchableOpacity onPress={handleRemove} style={styles.swipeAction}>
+        <PressableScale onPress={handleRemove} style={styles.swipeAction}>
           <Ionicons name="trash-outline" size={22} color="#fff" />
           <Text style={styles.swipeText}>{t('common_delete')}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
       <Animated.View
         style={{ transform: [{ translateX }] }}
@@ -110,7 +111,7 @@ function SwipeableHistoryCard({
           Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
         }}
       >
-        <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
+        <PressableScale style={styles.card} onPress={onPress}>
           <View style={styles.coverArea}>
             {item.cover_image ? (
               <Image
@@ -146,7 +147,7 @@ function SwipeableHistoryCard({
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </PressableScale>
       </Animated.View>
     </View>
   );
@@ -197,14 +198,14 @@ export default function HistoryScreen() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
-        </TouchableOpacity>
+        </PressableScale>
         <Text style={styles.headerTitle}>{t('history_title')}</Text>
         {items.length > 0 && (
-          <TouchableOpacity onPress={handleClearAll} style={styles.clearBtn}>
+          <PressableScale onPress={handleClearAll} style={styles.clearBtn}>
             <Text style={styles.clearText}>{t('history_clear')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         )}
       </View>
 

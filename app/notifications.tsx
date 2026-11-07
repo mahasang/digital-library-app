@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList,
-  TouchableOpacity, ActivityIndicator,
+  ActivityIndicator,
 } from 'react-native';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -86,7 +87,7 @@ export default function NotificationsScreen() {
   const unreadCount = items.filter(n => !n.read_at).length;
 
   const renderItem = ({ item }: { item: Notification }) => (
-    <TouchableOpacity
+    <PressableScale
       style={[styles.card, !item.read_at && styles.cardUnread]}
       onPress={() => {
         markRead(item.id);
@@ -95,7 +96,6 @@ export default function NotificationsScreen() {
           router.push(`/research/${item.research_items.slug}${tab}` as any);
         }
       }}
-      activeOpacity={0.7}
     >
       <View style={[styles.iconBox, !item.read_at && { backgroundColor: colors.primaryLight }]}>
         <Ionicons
@@ -114,23 +114,23 @@ export default function NotificationsScreen() {
         <Text style={styles.cardTime}>{relativeTime(item.created_at)}</Text>
       </View>
       {!item.read_at && <View style={styles.unreadDot} />}
-    </TouchableOpacity>
+    </PressableScale>
   );
 
   return (
     <View style={styles.container}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
-        </TouchableOpacity>
+        </PressableScale>
         <Text style={styles.headerTitle}>
           {t('notif_title')}{unreadCount > 0 ? ` (${unreadCount})` : ''}
         </Text>
         {unreadCount > 0 && (
-          <TouchableOpacity onPress={markAllRead}>
+          <PressableScale onPress={markAllRead}>
             <Text style={styles.markAll}>{t('notif_mark_all')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         )}
       </View>
 
