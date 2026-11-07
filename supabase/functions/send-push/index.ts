@@ -4,7 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
 interface PushPayload {
-  type: 'new_research' | 'new_comment' | 'system';
+  type: 'new_research' | 'new_comment' | 'new_blog' | 'system';
   title: string;
   body: string;
   data?: Record<string, string>;
@@ -24,6 +24,36 @@ interface ExpoPushMessage {
   channelId?: string;
 }
 
+// type -> คอลัมน์ตั้งค่าใน notification_preferences
+const PREF_KEYS = {
+  new_research: 'new_research_push_enabled',
+  new_comment: 'comment_push_enabled',
+  new_blog: 'new_blog_push_enabled',
+  system: 'system_push_enabled',
+} as const;
+
+// PostgREST คืนสูงสุด 1000 แถวต่อคำขอ — อ่านเป็นหน้าเพื่อไม่ให้ broadcast ตกหล่น
+const PAGE_SIZE = 1000;
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+// เทียบสตริงแบบเวลาคงที่ กัน timing attack กับ x-push-secret
+function safeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  }
+  return diff === 0;
+}
+
 serve(async (req) => {
   // CORS
   if (req.method === 'OPTIONS') {
@@ -41,39 +71,66 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
     );
 
-    const payload: PushPayload = await req.json();
+    const payload = (await req.json().catch(() => null)) as PushPayload | null;
+    if (
+      !payload ||
+      typeof payload.type !== 'string' || !Object.hasOwn(PREF_KEYS, payload.type) ||
+      typeof payload.title !== 'string' || !payload.title.trim() ||
+      typeof payload.body !== 'string' || !payload.body.trim()
+    ) {
+      return jsonResponse({ error: 'invalid payload' }, 400);
+    }
     const { type, title, body, data, user_id, broadcast } = payload;
 
     // ดึง push tokens
     let tokens: string[] = [];
 
     if (broadcast) {
-      // ส่งให้ทุกคนที่เปิด system_push_enabled
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('push_token, id')
-        .not('push_token', 'is', null);
+      // broadcast ส่งถึงผู้ใช้ทุกคน — ต้องมี x-push-secret ตรงกับ PUSH_BROADCAST_SECRET
+      // ไม่ได้ตั้งค่า secret ไว้ = ปฏิเสธทุกคำขอ (anon key ที่ฝังในแอปจึงใช้ broadcast ไม่ได้)
+      const expected = Deno.env.get('PUSH_BROADCAST_SECRET') ?? '';
+      const provided = req.headers.get('x-push-secret') ?? '';
+      if (!expected || !safeEqual(provided, expected)) {
+        return jsonResponse({ error: 'forbidden' }, 403);
+      }
 
-      if (profiles) {
-        // filter เฉพาะคนที่เปิด system push
-        const { data: prefs } = await supabase
+      const prefKey = PREF_KEYS[type];
+
+      // ผู้ใช้ที่ "ปิด" การแจ้งเตือนชนิดนี้ไว้ — ไม่มีแถวตั้งค่า = ยังเปิดอยู่
+      // (ตรงกับโหมดรายคนและหน้าตั้งค่าในแอป) อ่านค่าตั้งค่าไม่ได้ = ล้มเหลวโดยไม่ส่ง
+      const optedOut = new Set<string>();
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data: rows, error } = await supabase
           .from('notification_preferences')
           .select('user_id')
-          .eq('system_push_enabled', true);
-
-        const enabledUserIds = new Set(prefs?.map(p => p.user_id) ?? []);
-
-        tokens = profiles
-          .filter(p => p.push_token && (prefs === null || enabledUserIds.has(p.id)))
-          .map(p => p.push_token as string);
+          .eq(prefKey, false)
+          .order('user_id')
+          .range(from, from + PAGE_SIZE - 1);
+        if (error) throw new Error(`read notification_preferences failed: ${error.message}`);
+        for (const r of rows ?? []) optedOut.add(r.user_id as string);
+        if (!rows || rows.length < PAGE_SIZE) break;
       }
+
+      const tokenSet = new Set<string>();
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data: rows, error } = await supabase
+          .from('profiles')
+          .select('id, push_token')
+          .not('push_token', 'is', null)
+          .order('id')
+          .range(from, from + PAGE_SIZE - 1);
+        if (error) throw new Error(`read profiles failed: ${error.message}`);
+        for (const p of rows ?? []) {
+          if (p.push_token && !optedOut.has(p.id as string)) {
+            tokenSet.add(p.push_token as string);
+          }
+        }
+        if (!rows || rows.length < PAGE_SIZE) break;
+      }
+      tokens = [...tokenSet];
     } else if (user_id) {
       // ส่งให้ user คนเดียว
-      const prefKey = type === 'new_research'
-        ? 'new_research_push_enabled'
-        : type === 'new_comment'
-        ? 'comment_push_enabled'
-        : 'system_push_enabled';
+      const prefKey = PREF_KEYS[type];
 
       // ตรวจสอบ preference
       const { data: pref } = await supabase
