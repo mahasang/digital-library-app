@@ -5,27 +5,22 @@ import {
   Animated, PanResponder, Alert,
 } from 'react-native';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { spacing, typography, radius, shadows } from '@/constants/theme';
+import { spacing, typography, radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useSession } from '@/hooks/useSession';
 import { useT } from '@/contexts/LanguageContext';
+import { ResearchRowCard } from '@/components/ui/ResearchRowCard';
 import { getFavoriteResearch, toggleFavorite } from '@/lib/profile';
 import { ResearchItem } from '@/lib/research';
 import { setCache, getCache, CACHE_KEYS } from '@/lib/cache';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { ResearchCardSkeleton } from '@/components/ui/Skeleton';
-import { Button } from '@/components/ui/Button';
-
-function toAD(year: number) {
-  return year > 2500 ? year - 543 : year;
-}
+import { EmptyState } from '@/components/ui/EmptyState';
 
 type SortKey = 'latest' | 'name';
-type ThemeColors = ReturnType<typeof useTheme>['colors'];
 
 // Swipeable card component
 function SwipeableCard({
@@ -33,13 +28,11 @@ function SwipeableCard({
   onPress,
   onRemove,
   styles,
-  colors,
 }: {
   item: ResearchItem;
   onPress: () => void;
   onRemove: () => void;
   styles: ReturnType<typeof createStyles>;
-  colors: ThemeColors;
 }) {
   const t = useT();
   const translateX = useRef(new Animated.Value(0)).current;
@@ -115,45 +108,7 @@ function SwipeableCard({
         style={{ transform: [{ translateX }] }}
         {...panResponder.panHandlers}
       >
-        <PressableScale style={styles.card} onPress={onPress}>
-          <View style={styles.coverArea}>
-            {item.cover_image ? (
-              <Image
-                source={{ uri: item.cover_image }}
-                style={styles.cover}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-                transition={200}
-              />
-            ) : (
-              <View style={[styles.cover, styles.coverPlaceholder]}>
-                <Ionicons name="document-text" size={28} color={colors.primary} />
-              </View>
-            )}
-          </View>
-          <View style={styles.cardContent}>
-            <Text style={styles.title} numberOfLines={2}>{item.title_th}</Text>
-            {item.title_en && (
-              <Text style={styles.titleEn} numberOfLines={1}>{item.title_en}</Text>
-            )}
-            {item.research_categories[0]?.categories?.name_th && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>
-                  {item.research_categories[0].categories.name_th}
-                </Text>
-              </View>
-            )}
-            <View style={styles.meta}>
-              <Text style={styles.year}>{toAD(item.year)}</Text>
-              <View style={styles.stats}>
-                <Ionicons name="eye-outline" size={11} color={colors.text.muted} />
-                <Text style={styles.statText}>{item.views}</Text>
-                <Ionicons name="download-outline" size={11} color={colors.text.muted} />
-                <Text style={styles.statText}>{item.downloads}</Text>
-              </View>
-            </View>
-          </View>
-        </PressableScale>
+        <ResearchRowCard item={item} onPress={onPress} showDownloads />
         {/* การ์ดเปิดอยู่ → แผ่นโปร่งใสทับการ์ด แตะเพื่อปิด (ไม่ให้ไปเปิดรายละเอียด) */}
         {open && (
           <View
@@ -222,14 +177,13 @@ export default function FavoritesScreen() {
         <View style={styles.header}>
           <Text style={styles.headerTitle}>{t('tab_favorites')}</Text>
         </View>
-        <View style={styles.empty}>
-          <View style={styles.emptyIcon}>
-            <Ionicons name="heart-outline" size={40} color={colors.primary} />
-          </View>
-          <Text style={styles.emptyTitle}>{t('fav_login')}</Text>
-          <Text style={styles.emptyText}>{t('fav_login_text')}</Text>
-          <Button title={t('login_btn')} onPress={() => router.push('/(auth)/login' as any)} style={{ marginTop: spacing.md, minWidth: 200 }} />
-        </View>
+        <EmptyState
+          icon="heart-outline"
+          title={t('fav_login')}
+          text={t('fav_login_text')}
+          actionLabel={t('login_btn')}
+          onAction={() => router.push('/(auth)/login' as any)}
+        />
       </View>
     );
   }
@@ -268,20 +222,13 @@ export default function FavoritesScreen() {
           {[1, 2, 3].map(i => <ResearchCardSkeleton key={i} />)}
         </View>
       ) : sorted.length === 0 ? (
-        <View style={styles.empty}>
-          <View style={styles.emptyIcon}>
-            <Ionicons name="heart-outline" size={40} color={colors.primary} />
-          </View>
-          <Text style={styles.emptyTitle}>{t('fav_empty_title')}</Text>
-          <Text style={styles.emptyText}>
-            {t('fav_empty_text')}
-          </Text>
-          <Button
-            title={t('fav_search')}
-            onPress={() => router.push('/search' as any)}
-            style={{ marginTop: spacing.sm, minWidth: 200 }}
-          />
-        </View>
+        <EmptyState
+          icon="heart-outline"
+          title={t('fav_empty_title')}
+          text={t('fav_empty_text')}
+          actionLabel={t('fav_search')}
+          onAction={() => router.push('/search' as any)}
+        />
       ) : (
         <FlatList
           data={sorted}
@@ -292,7 +239,6 @@ export default function FavoritesScreen() {
               onPress={() => router.push(`/research/${item.slug}` as any)}
               onRemove={() => handleRemove(item)}
               styles={styles}
-              colors={colors}
             />
           )}
           contentContainerStyle={styles.list}
@@ -355,48 +301,5 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     swipeAction: { alignItems: 'center', gap: 4 },
     swipeText: { fontSize: 12, color: '#fff', fontWeight: '600' },
-    card: {
-      flexDirection: 'row',
-      backgroundColor: colors.surface,
-      borderRadius: radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
-      overflow: 'hidden',
-      ...shadows.sm,
-    },
-    coverArea: { width: 90 },
-    cover: { width: 90, height: 120, backgroundColor: colors.primaryLight },
-    coverPlaceholder: {
-      backgroundColor: colors.primaryLight,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    cardContent: { flex: 1, padding: spacing.md, gap: 4, justifyContent: 'center' },
-    title: { ...typography.label, color: colors.text.primary, lineHeight: 20 },
-    titleEn: { ...typography.caption, color: colors.text.secondary },
-    badge: {
-      alignSelf: 'flex-start',
-      backgroundColor: colors.primaryLight,
-      borderRadius: radius.full,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: 2,
-    },
-    badgeText: { ...typography.caption, color: colors.primary },
-    meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
-    year: { ...typography.caption, color: colors.text.muted },
-    stats: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    statText: { ...typography.caption, color: colors.text.muted },
-    empty: {
-      flex: 1, alignItems: 'center', justifyContent: 'center',
-      gap: spacing.sm, padding: spacing.xl,
-    },
-    emptyIcon: {
-      width: 80, height: 80, borderRadius: radius.full,
-      backgroundColor: colors.primaryLight,
-      alignItems: 'center', justifyContent: 'center',
-      marginBottom: spacing.xs,
-    },
-    emptyTitle: { ...typography.h3, color: colors.text.primary },
-    emptyText: { ...typography.bodySmall, color: colors.text.secondary, textAlign: 'center', marginBottom: spacing.sm },
   });
 }

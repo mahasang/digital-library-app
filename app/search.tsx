@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/contexts/LanguageContext';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { getPublicResearch, ResearchItem } from '@/lib/research';
 import { supabase } from '@/lib/supabase';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -354,12 +355,7 @@ export default function SearchScreen() {
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : items.length === 0 ? (
-        <View style={styles.center}>
-          <Ionicons name="search-outline" size={48} color={colors.text.muted} />
-          <Text style={[styles.resultCount, { marginTop: spacing.md }]}>
-            {t('search_empty')}
-          </Text>
-        </View>
+        <EmptyState icon="search-outline" title={t('search_empty')} />
       ) : (
         <FlatList
           ref={flatListRef}

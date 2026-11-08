@@ -21,6 +21,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -31,6 +32,7 @@ import {
   View,
 } from "react-native";
 import { PressableScale } from "@/components/ui/PressableScale";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const COVER_W = 120;
 const COVER_H = Math.round(COVER_W * 1.4);
@@ -132,6 +134,20 @@ export default function ResearchDetailScreen() {
   );
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
+  const insets = useSafeAreaInsets();
+  // ซ่อนแถบปุ่มด้านล่างตอนคีย์บอร์ดเปิด (ตอนพิมพ์คอมเมนต์) ไม่ให้กินพื้นที่
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showEvt = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvt = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showSub = Keyboard.addListener(showEvt, () => setKeyboardVisible(true));
+    const hideSub = Keyboard.addListener(hideEvt, () => setKeyboardVisible(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   useEffect(() => {
     if (!slug) return;
@@ -497,28 +513,6 @@ export default function ResearchDetailScreen() {
             </View>
           </View>
 
-          {/* ── PDF Button ── */}
-          {canReadPdf && (
-            <PressableScale
-              style={styles.pdfBtn}
-              onPress={() => {
-                if (!session) {
-                  Alert.alert(t("common_error"), t("fav_login_text"), [
-                    {
-                      text: t("common_ok"),
-                      onPress: () => router.push("/(auth)/login" as any),
-                    },
-                  ]);
-                  return;
-                }
-                router.push(`/research/${slug}/pdf` as any);
-              }}
-            >
-              <Ionicons name="document-text" size={18} color="#fff" />
-              <Text style={styles.pdfBtnText}>{t("detail_read_pdf")}</Text>
-            </PressableScale>
-          )}
-
           {/* ── Details Grid ── */}
           <View style={styles.detailGrid}>
             {[
@@ -857,6 +851,35 @@ export default function ResearchDetailScreen() {
           )}
         </FadeInView>
       </ScrollView>
+
+      {/* ── Bottom action bar: ปุ่มอ่าน PDF ค้างด้านล่างจอ (เงื่อนไข canReadPdf และการตรวจ login เหมือนเดิม) ── */}
+      {canReadPdf && !keyboardVisible && (
+        <View
+          style={[
+            styles.bottomBar,
+            { paddingBottom: Math.max(insets.bottom, spacing.sm) },
+          ]}
+        >
+          <PressableScale
+            style={styles.pdfBtn}
+            onPress={() => {
+              if (!session) {
+                Alert.alert(t("common_error"), t("fav_login_text"), [
+                  {
+                    text: t("common_ok"),
+                    onPress: () => router.push("/(auth)/login" as any),
+                  },
+                ]);
+                return;
+              }
+              router.push(`/research/${slug}/pdf` as any);
+            }}
+          >
+            <Ionicons name="document-text" size={18} color="#fff" />
+            <Text style={styles.pdfBtnText}>{t("detail_read_pdf")}</Text>
+          </PressableScale>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -963,18 +986,22 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     statInlineTxt: { fontSize: 12, color: colors.text.muted },
     statDot: { color: colors.border, fontSize: 12 },
 
-    // ── PDF Button ──
+    // ── Bottom action bar (PDF Button) ──
+    bottomBar: {
+      backgroundColor: colors.surface,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+    },
     pdfBtn: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: spacing.sm,
-      marginHorizontal: spacing.lg,
-      marginTop: spacing.sm,
       backgroundColor: colors.primary,
       borderRadius: radius.md,
       paddingVertical: spacing.md,
-      ...shadows.md,
     },
     pdfBtnText: { ...typography.label, color: "#fff", fontSize: 15 },
 

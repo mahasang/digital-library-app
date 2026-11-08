@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/useTheme";
 import { useT } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { spacing, typography, radius, shadows } from "@/constants/theme";
 import {
   getPublishedBlogPosts,
@@ -102,14 +103,7 @@ export default function BlogListScreen() {
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : posts.length === 0 ? (
-        <View style={styles.center}>
-          <Ionicons
-            name="newspaper-outline"
-            size={48}
-            color={colors.text.muted}
-          />
-          <Text style={styles.emptyText}>{t("blog_empty")}</Text>
-        </View>
+        <EmptyState icon="newspaper-outline" title={t("blog_empty")} />
       ) : (
         <FlatList
           data={posts}
@@ -144,7 +138,6 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       justifyContent: "center",
       gap: spacing.md,
     },
-    emptyText: { ...typography.body, color: colors.text.muted },
     list: { padding: spacing.md, paddingBottom: spacing.xxl },
     card: {
       backgroundColor: colors.surface,

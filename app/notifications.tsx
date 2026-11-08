@@ -11,6 +11,7 @@ import { spacing, typography, radius, shadows } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useSession } from '@/hooks/useSession';
 import { useT } from '@/contexts/LanguageContext';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { supabase } from '@/lib/supabase';
 
 type Notification = {
@@ -135,19 +136,13 @@ export default function NotificationsScreen() {
       </View>
 
       {!session ? (
-        <View style={styles.center}>
-          <Ionicons name="notifications-off-outline" size={48} color={colors.text.muted} />
-          <Text style={styles.emptyText}>{t('notif_login')}</Text>
-        </View>
+        <EmptyState icon="notifications-off-outline" title={t('notif_login')} />
       ) : loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : items.length === 0 ? (
-        <View style={styles.center}>
-          <Ionicons name="notifications-outline" size={48} color={colors.text.muted} />
-          <Text style={styles.emptyText}>{t('notif_empty')}</Text>
-        </View>
+        <EmptyState icon="notifications-outline" title={t('notif_empty')} />
       ) : (
         <FlatList
           data={items}
@@ -201,6 +196,5 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       backgroundColor: colors.primary, marginTop: 6,
     },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xl },
-    emptyText: { ...typography.body, color: colors.text.muted, textAlign: 'center' },
   });
 }

@@ -5,22 +5,18 @@ import {
   Animated, PanResponder, SectionList,
 } from 'react-native';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { spacing, typography, radius, shadows } from '@/constants/theme';
+import { spacing, typography, radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/contexts/LanguageContext';
+import { ResearchRowCard } from '@/components/ui/ResearchRowCard';
 import { TranslationKey } from '@/constants/translations';
 import { getReadingHistory, ReadingHistoryItem, clearAllHistory, removeHistoryItem } from '@/lib/profile';
 import { ResearchCardSkeleton } from '@/components/ui/Skeleton';
+import { EmptyState } from '@/components/ui/EmptyState';
 
-function toAD(year: number) {
-  return year > 2500 ? year - 543 : year;
-}
-
-type ThemeColors = ReturnType<typeof useTheme>['colors'];
 
 function getDateLabel(dateStr: string, t: (key: TranslationKey) => string): string {
   const date = new Date(dateStr);
@@ -51,13 +47,11 @@ function SwipeableHistoryCard({
   onPress,
   onRemove,
   styles,
-  colors,
 }: {
   item: ReadingHistoryItem;
   onPress: () => void;
   onRemove: () => void;
   styles: ReturnType<typeof createStyles>;
-  colors: ThemeColors;
 }) {
   const t = useT();
   const translateX = useRef(new Animated.Value(0)).current;
@@ -129,43 +123,7 @@ function SwipeableHistoryCard({
         style={{ transform: [{ translateX }] }}
         {...panResponder.panHandlers}
       >
-        <PressableScale style={styles.card} onPress={onPress}>
-          <View style={styles.coverArea}>
-            {item.cover_image ? (
-              <Image
-                source={{ uri: item.cover_image }}
-                style={styles.cover}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-                transition={200}
-              />
-            ) : (
-              <View style={[styles.cover, styles.coverPlaceholder]}>
-                <Ionicons name="document-text" size={28} color={colors.primary} />
-              </View>
-            )}
-          </View>
-          <View style={styles.cardContent}>
-            <Text style={styles.title} numberOfLines={2}>{item.title_th}</Text>
-            {item.title_en && (
-              <Text style={styles.titleEn} numberOfLines={1}>{item.title_en}</Text>
-            )}
-            {item.research_categories[0]?.categories?.name_th && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>
-                  {item.research_categories[0].categories.name_th}
-                </Text>
-              </View>
-            )}
-            <View style={styles.meta}>
-              <Text style={styles.year}>{toAD(item.year)}</Text>
-              <View style={styles.stats}>
-                <Ionicons name="eye-outline" size={11} color={colors.text.muted} />
-                <Text style={styles.statText}>{item.views}</Text>
-              </View>
-            </View>
-          </View>
-        </PressableScale>
+        <ResearchRowCard item={item} onPress={onPress} />
         {/* การ์ดเปิดอยู่ → แผ่นโปร่งใสทับการ์ด แตะเพื่อปิด (ไม่ให้ไปเปิดรายละเอียด) */}
         {open && (
           <View
@@ -242,15 +200,11 @@ export default function HistoryScreen() {
           {[1, 2, 3].map(i => <ResearchCardSkeleton key={i} />)}
         </View>
       ) : items.length === 0 ? (
-        <View style={styles.empty}>
-          <View style={styles.emptyIcon}>
-            <Ionicons name="time-outline" size={40} color={colors.primary} />
-          </View>
-          <Text style={styles.emptyTitle}>{t('history_empty_title')}</Text>
-          <Text style={styles.emptyText}>
-            {t('history_empty_text')}
-          </Text>
-        </View>
+        <EmptyState
+          icon="time-outline"
+          title={t('history_empty_title')}
+          text={t('history_empty_text')}
+        />
       ) : (
         <SectionList
           sections={sections}
@@ -266,7 +220,6 @@ export default function HistoryScreen() {
               onPress={() => router.push(`/research/${item.slug}` as any)}
               onRemove={() => handleRemove(item)}
               styles={styles}
-              colors={colors}
             />
           )}
           contentContainerStyle={styles.list}
@@ -316,48 +269,5 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     swipeAction: { alignItems: 'center', gap: 4 },
     swipeText: { fontSize: 12, color: '#fff', fontWeight: '600' },
-    card: {
-      flexDirection: 'row',
-      backgroundColor: colors.surface,
-      borderRadius: radius.xl,
-      borderWidth: 1,
-      borderColor: colors.border,
-      overflow: 'hidden',
-      ...shadows.sm,
-    },
-    coverArea: { width: 90 },
-    cover: { width: 90, height: 120, backgroundColor: colors.primaryLight },
-    coverPlaceholder: {
-      backgroundColor: colors.primaryLight,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    cardContent: { flex: 1, padding: spacing.md, gap: 4, justifyContent: 'center' },
-    title: { ...typography.label, color: colors.text.primary, lineHeight: 20 },
-    titleEn: { ...typography.caption, color: colors.text.secondary },
-    badge: {
-      alignSelf: 'flex-start',
-      backgroundColor: colors.primaryLight,
-      borderRadius: radius.full,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: 2,
-    },
-    badgeText: { ...typography.caption, color: colors.primary },
-    meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
-    year: { ...typography.caption, color: colors.text.muted },
-    stats: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    statText: { ...typography.caption, color: colors.text.muted },
-    empty: {
-      flex: 1, alignItems: 'center', justifyContent: 'center',
-      gap: spacing.sm, padding: spacing.xl,
-    },
-    emptyIcon: {
-      width: 80, height: 80, borderRadius: radius.full,
-      backgroundColor: colors.primaryLight,
-      alignItems: 'center', justifyContent: 'center',
-      marginBottom: spacing.xs,
-    },
-    emptyTitle: { ...typography.h3, color: colors.text.primary },
-    emptyText: { ...typography.bodySmall, color: colors.text.secondary, textAlign: 'center' },
   });
 }

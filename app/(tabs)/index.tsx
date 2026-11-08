@@ -624,7 +624,8 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       backgroundColor: colors.surface,
       borderRadius: radius.lg,
       overflow: "hidden",
-      borderWidth: 0,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
       ...shadows.md,
     },
     hCover: {
