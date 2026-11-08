@@ -44,31 +44,55 @@ function SwipeableCard({
   const t = useT();
   const translateX = useRef(new Animated.Value(0)).current;
   const SWIPE_THRESHOLD = -80;
+  // สถานะเปิด/ปิด: ref ให้ PanResponder อ่านค่าล่าสุด, state ใช้แสดงแผ่นโปร่งใสทับการ์ดตอนเปิด
+  const isOpen = useRef(false);
+  const [open, setOpen] = useState(false);
+
+  function closeCard() {
+    isOpen.current = false;
+    setOpen(false);
+    Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
+  }
+
+  function openCard() {
+    isOpen.current = true;
+    setOpen(true);
+    Animated.timing(translateX, { toValue: -90, duration: 150, useNativeDriver: true }).start();
+  }
 
   const panResponder = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 10 && g.dx < 0,
+      // ปิดอยู่ → ปัดซ้ายเพื่อเปิด / เปิดอยู่ → ปัดขวาเพื่อปิด
+      onMoveShouldSetPanResponder: (_, g) =>
+        Math.abs(g.dx) > 10 && (isOpen.current ? g.dx > 0 : g.dx < 0),
       onPanResponderMove: (_, g) => {
-        if (g.dx < 0) translateX.setValue(Math.max(g.dx, -100));
+        if (!isOpen.current && g.dx < 0) translateX.setValue(Math.max(g.dx, -100));
       },
       onPanResponderRelease: (_, g) => {
-        if (g.dx < SWIPE_THRESHOLD) {
-          // swipe ซ้ายเกิน threshold → snap open
-          Animated.timing(translateX, { toValue: -90, duration: 150, useNativeDriver: true }).start();
-        } else if (g.dx > 20) {
-          // swipe ขวา → ปิด
-          Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
-        } else {
-          // ไม่ถึง threshold → spring กลับ
-          Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
-        }
+        if (isOpen.current) {
+          closeCard(); // เปิดอยู่ + ปัดขวา → ปิด
+        } else if (g.dx < SWIPE_THRESHOLD) openCard(); // ปัดซ้ายเกิน threshold → เปิด
+        else closeCard(); // ไม่ถึง threshold → กลับ
+      },
+      onPanResponderTerminate: () => {
+        if (!isOpen.current) closeCard();
+      },
+    })
+  ).current;
+
+  // แผ่นโปร่งใสทับการ์ดตอนเปิด: รับสัมผัสตั้งแต่แรกแตะ → แตะหรือปล่อยนิ้วเมื่อไรก็ปิดการ์ด (ไม่ไปเปิดรายละเอียด)
+  const closePan = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderRelease: () => {
+        closeCard();
       },
     })
   ).current;
 
   function handleRemove() {
     Alert.alert(t('fav_remove'), t('fav_remove_q'), [
-      { text: t('common_cancel'), style: 'cancel', onPress: () => Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start() },
+      { text: t('common_cancel'), style: 'cancel', onPress: closeCard },
       {
         text: t('common_delete'), style: 'destructive', onPress: () => {
           Animated.timing(translateX, { toValue: -400, duration: 250, useNativeDriver: true }).start(() => onRemove());
@@ -90,10 +114,6 @@ function SwipeableCard({
       <Animated.View
         style={{ transform: [{ translateX }] }}
         {...panResponder.panHandlers}
-        onStartShouldSetResponder={() => (translateX as any)._value < -20}
-        onResponderGrant={() => {
-          Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
-        }}
       >
         <PressableScale style={styles.card} onPress={onPress}>
           <View style={styles.coverArea}>
@@ -134,6 +154,16 @@ function SwipeableCard({
             </View>
           </View>
         </PressableScale>
+        {/* การ์ดเปิดอยู่ → แผ่นโปร่งใสทับการ์ด แตะเพื่อปิด (ไม่ให้ไปเปิดรายละเอียด) */}
+        {open && (
+          <View
+            style={StyleSheet.absoluteFill}
+            {...closePan.panHandlers}
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel={t('common_cancel')}
+          />
+        )}
       </Animated.View>
     </View>
   );
