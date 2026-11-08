@@ -2,10 +2,14 @@ import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabsLayout() {
   const { colors } = useTheme();
   const t = useT();
+  // เผื่อพื้นที่ใต้แท็บตามแถบท่าทาง/ปุ่มนำทางของเครื่อง (ขั้นต่ำ 10 เท่าเดิม)
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 10);
 
   // ไม่ต้องตรวจ session ที่นี่อีกต่อไป
   return (
@@ -18,21 +22,25 @@ export default function TabsLayout() {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          height: 65,
-          paddingBottom: 10,
+          height: 55 + bottomPad,
+          paddingBottom: bottomPad,
           paddingTop: 6,
           width: "100%", // เพิ่ม
           left: 0, // เพิ่ม
         },
-        tabBarLabelStyle: { fontSize: 9, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: t("tab_home"),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "home" : "home-outline"}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -40,8 +48,12 @@ export default function TabsLayout() {
         name="research"
         options={{
           title: t("tab_shelf"),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="library-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "library" : "library-outline"}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -75,8 +87,12 @@ export default function TabsLayout() {
         name="account"
         options={{
           title: t("tab_settings"),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? "settings" : "settings-outline"}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />

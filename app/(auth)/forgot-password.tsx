@@ -42,7 +42,7 @@ export default function ForgotPasswordScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <PressableScale
+      <PressableScale accessibilityLabel={t('common_back')}
         style={styles.backBtn}
         onPress={() => router.canGoBack() ? router.back() : router.replace('/(auth)/login' as any)}
       >

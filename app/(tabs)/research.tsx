@@ -125,8 +125,8 @@ export default function ShelfScreen() {
         )}
         <View style={styles.hInfo}>
           <Text style={styles.hTitle} numberOfLines={2}>{item.title_th}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
-            <Ionicons name="eye-outline" size={9} color={colors.text.muted} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 3, marginTop: 2 }}>
+            <Ionicons name="eye-outline" size={11} color={colors.text.muted} />
             <Text style={styles.hMeta}>{item.views}</Text>
             {item.published_at ? (
               <Text style={[styles.hMeta, { marginLeft: 2 }]}>{relativeTime(item.published_at)}</Text>
@@ -266,8 +266,8 @@ export default function ShelfScreen() {
                       )}
                       <View style={styles.cardInfo}>
                         <Text style={styles.bookTitle} numberOfLines={2}>{item.title_th}</Text>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
-                          <Ionicons name="eye-outline" size={9} color={colors.text.muted} />
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 3, marginTop: 2 }}>
+                          <Ionicons name="eye-outline" size={11} color={colors.text.muted} />
                           <Text style={styles.hMeta}>{item.views}</Text>
                         </View>
                       </View>
@@ -358,12 +358,12 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     hInfo: { padding: spacing.xs, paddingBottom: 6 },
     hTitle: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: '600',
       color: colors.text.primary,
-      lineHeight: 15,
+      lineHeight: 17,
     },
-    hMeta: { fontSize: 9, color: colors.text.muted },
+    hMeta: { fontSize: 11, color: colors.text.muted },
 
     // ── Grid 3 คอลัมน์ ──
     grid: {
@@ -389,10 +389,10 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     cardInfo: { padding: spacing.xs, paddingBottom: 6 },
     bookTitle: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: '600',
       color: colors.text.primary,
-      lineHeight: 15,
+      lineHeight: 17,
     },
   });
 }

@@ -121,7 +121,7 @@ export default function NotificationsScreen() {
     <View style={styles.container}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <View style={styles.header}>
-        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale accessibilityLabel={t('common_back')} onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
         </PressableScale>
         <Text style={styles.headerTitle}>

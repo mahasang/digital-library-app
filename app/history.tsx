@@ -226,7 +226,7 @@ export default function HistoryScreen() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
       <View style={styles.header}>
-        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale accessibilityLabel={t('common_back')} onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
         </PressableScale>
         <Text style={styles.headerTitle}>{t('history_title')}</Text>
@@ -315,7 +315,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       justifyContent: 'center',
     },
     swipeAction: { alignItems: 'center', gap: 4 },
-    swipeText: { fontSize: 11, color: '#fff', fontWeight: '600' },
+    swipeText: { fontSize: 12, color: '#fff', fontWeight: '600' },
     card: {
       flexDirection: 'row',
       backgroundColor: colors.surface,

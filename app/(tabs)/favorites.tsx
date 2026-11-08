@@ -354,7 +354,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       justifyContent: 'center',
     },
     swipeAction: { alignItems: 'center', gap: 4 },
-    swipeText: { fontSize: 11, color: '#fff', fontWeight: '600' },
+    swipeText: { fontSize: 12, color: '#fff', fontWeight: '600' },
     card: {
       flexDirection: 'row',
       backgroundColor: colors.surface,

@@ -276,7 +276,7 @@ export default function BlogDetailScreen() {
 
       {/* Header */}
       <View style={styles.header}>
-        <PressableScale onPress={() => router.back()} style={styles.headerBack}>
+        <PressableScale accessibilityLabel={t('common_back')} onPress={() => router.back()} style={styles.headerBack}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </PressableScale>
         <Text style={styles.headerTitle} numberOfLines={1}>
@@ -371,7 +371,7 @@ export default function BlogDetailScreen() {
               maxLength={1000}
               editable={!!session}
             />
-            <PressableScale
+            <PressableScale accessibilityLabel={t('a11y_send')}
               style={[
                 styles.commentSend,
                 (!commentText.trim() || !session) && { opacity: 0.4 },
@@ -419,7 +419,7 @@ export default function BlogDetailScreen() {
                         <Text style={styles.commentTime}>{timeAgo(c.created_at)}</Text>
                         {isOwn && !isEditing && (
                           <>
-                            <PressableScale
+                            <PressableScale accessibilityLabel={t('a11y_edit')}
                               onPress={() => {
                                 setEditingId(c.id);
                                 setEditingText(c.content);
@@ -427,7 +427,7 @@ export default function BlogDetailScreen() {
                             >
                               <Ionicons name="pencil" size={12} color={colors.text.muted} />
                             </PressableScale>
-                            <PressableScale onPress={() => handleDeleteComment(c.id)}>
+                            <PressableScale accessibilityLabel={t('common_delete')} onPress={() => handleDeleteComment(c.id)}>
                               <Ionicons name="trash-outline" size={12} color={colors.error} />
                             </PressableScale>
                           </>
@@ -525,7 +525,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     cacheBadgeText: {
       ...typography.caption,
       color: colors.text.muted,
-      fontSize: 11,
+      fontSize: 12,
     },
     emptyText: { ...typography.body, color: colors.text.muted },
     backBtn: {
@@ -646,7 +646,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       alignItems: "center",
     },
     commentName: { fontSize: 12, fontWeight: "700", color: colors.primary },
-    commentTime: { ...typography.caption, color: colors.text.muted, fontSize: 10 },
+    commentTime: { ...typography.caption, color: colors.text.muted, fontSize: 12 },
     commentText: {
       ...typography.bodySmall,
       color: colors.text.primary,

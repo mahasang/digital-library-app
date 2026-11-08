@@ -102,7 +102,7 @@ export default function AccountScreen() {
         <StatusBar style={isDark ? "light" : "dark"} />
         <View style={styles.header}>
           <Text style={styles.headerTitle}>{t("tab_settings")}</Text>
-          <PressableScale
+          <PressableScale accessibilityLabel={t('notif_title')}
             onPress={() => router.push("/notifications" as any)}
             style={styles.notifBtn}
           >
@@ -501,7 +501,7 @@ export default function AccountScreen() {
 
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{t("account_title")}</Text>
-        <PressableScale
+        <PressableScale accessibilityLabel={t('notif_title')}
           onPress={() => router.push("/notifications" as any)}
           style={styles.notifBtn}
         >
@@ -554,7 +554,7 @@ export default function AccountScreen() {
                 </View>
               )}
             </View>
-            <PressableScale style={styles.editProfileBtn} onPress={openEdit}>
+            <PressableScale accessibilityLabel={t('account_edit')} style={styles.editProfileBtn} onPress={openEdit}>
               <Ionicons
                 name="pencil-outline"
                 size={18}
@@ -882,7 +882,7 @@ export default function AccountScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t("account_edit")}</Text>
-              <PressableScale onPress={() => setEditVisible(false)}>
+              <PressableScale accessibilityLabel={t('a11y_close')} onPress={() => setEditVisible(false)}>
                 <Ionicons name="close" size={24} color={colors.text.primary} />
               </PressableScale>
             </View>
@@ -1004,7 +1004,7 @@ export default function AccountScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t("account_change_pw")}</Text>
-              <PressableScale onPress={() => setPwVisible(false)}>
+              <PressableScale accessibilityLabel={t('a11y_close')} onPress={() => setPwVisible(false)}>
                 <Ionicons name="close" size={24} color={colors.text.primary} />
               </PressableScale>
             </View>

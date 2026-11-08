@@ -383,7 +383,7 @@ export default function ResearchDetailScreen() {
 
       {/* ── Sticky Header ── */}
       <View style={styles.stickyHeader}>
-        <PressableScale
+        <PressableScale accessibilityLabel={t('common_back')}
           onPress={() => router.back()}
           style={styles.headerBtn}
         >
@@ -392,7 +392,7 @@ export default function ResearchDetailScreen() {
         <Text style={styles.headerSlug} numberOfLines={1}>
           {item.title_th}
         </Text>
-        <PressableScale onPress={handleShare} style={styles.headerBtn}>
+        <PressableScale accessibilityLabel={t('a11y_share')} onPress={handleShare} style={styles.headerBtn}>
           <Ionicons
             name="share-outline"
             size={22}
@@ -716,7 +716,7 @@ export default function ResearchDetailScreen() {
                   maxLength={500}
                   editable={!!session}
                 />
-                <PressableScale
+                <PressableScale accessibilityLabel={t('a11y_send')}
                   style={[
                     styles.commentSend,
                     (!commentText.trim() || !session) && { opacity: 0.4 },
@@ -770,7 +770,7 @@ export default function ResearchDetailScreen() {
                             </Text>
                             {isOwn && !isEditing && (
                               <>
-                                <PressableScale
+                                <PressableScale accessibilityLabel={t('a11y_edit')}
                                   onPress={() => {
                                     setEditingCommentId(c.id);
                                     setEditingText(c.content);
@@ -782,7 +782,7 @@ export default function ResearchDetailScreen() {
                                     color={colors.text.muted}
                                   />
                                 </PressableScale>
-                                <PressableScale
+                                <PressableScale accessibilityLabel={t('common_delete')}
                                   onPress={() => handleDeleteComment(c.id)}
                                 >
                                   <Ionicons
@@ -899,7 +899,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       fontSize: 13,
     },
     favCount: {
-      fontSize: 10,
+      fontSize: 12,
       color: "#f87171",
       fontWeight: "700",
       marginTop: -4,
@@ -947,7 +947,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       borderWidth: 1,
     },
     accessDot: { width: 6, height: 6, borderRadius: 3 },
-    accessText: { fontSize: 11, fontWeight: "600" },
+    accessText: { fontSize: 12, fontWeight: "600" },
     ratingInline: {
       flexDirection: "row",
       alignItems: "center",
@@ -1006,7 +1006,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       textAlign: "center",
     },
     detailLabel: {
-      fontSize: 10,
+      fontSize: 12,
       color: colors.text.muted,
       textAlign: "center",
     },
@@ -1068,7 +1068,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     },
     relatedCover: { width: 100, height: 140 },
     relatedTitle: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: "600",
       color: colors.text.primary,
       padding: spacing.xs,
@@ -1166,7 +1166,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     commentTime: {
       ...typography.caption,
       color: colors.text.muted,
-      fontSize: 10,
+      fontSize: 12,
     },
     commentText: {
       ...typography.bodySmall,

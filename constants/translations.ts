@@ -1120,6 +1120,42 @@ export const translations = {
     en: "This cannot be undone. All your data will be deleted.",
     vi: "Không thể hoàn tác. Tất cả dữ liệu sẽ bị xóa.",
   },
+
+  // ── Accessibility labels (ปุ่มไอคอน) ──
+  a11y_close: { lo: "ປິດ", th: "ปิด", en: "Close", vi: "Đóng" },
+  a11y_share: { lo: "ແບ່ງປັນ", th: "แชร์", en: "Share", vi: "Chia sẻ" },
+  a11y_send: { lo: "ສົ່ງ", th: "ส่ง", en: "Send", vi: "Gửi" },
+  a11y_edit: { lo: "ແກ້ໄຂ", th: "แก้ไข", en: "Edit", vi: "Sửa" },
+  a11y_prev_page: {
+    lo: "ຫນ້າກ່ອນ",
+    th: "หน้าก่อนหน้า",
+    en: "Previous page",
+    vi: "Trang trước",
+  },
+  a11y_next_page: {
+    lo: "ຫນ້າຖັດໄປ",
+    th: "หน้าถัดไป",
+    en: "Next page",
+    vi: "Trang sau",
+  },
+  a11y_clear_search: {
+    lo: "ລ້າງຄຳຄົ້ນຫາ",
+    th: "ล้างคำค้นหา",
+    en: "Clear search",
+    vi: "Xóa tìm kiếm",
+  },
+  a11y_show_password: {
+    lo: "ສະແດງລະຫັດຜ່ານ",
+    th: "แสดงรหัสผ่าน",
+    en: "Show password",
+    vi: "Hiện mật khẩu",
+  },
+  a11y_hide_password: {
+    lo: "ເຊື່ອງລະຫັດຜ່ານ",
+    th: "ซ่อนรหัสผ่าน",
+    en: "Hide password",
+    vi: "Ẩn mật khẩu",
+  },
 } as const;
 
 export type TranslationKey = keyof typeof translations;

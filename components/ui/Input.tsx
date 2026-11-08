@@ -4,6 +4,7 @@ import { PressableScale } from '@/components/ui/PressableScale';
 import { Ionicons } from '@expo/vector-icons';
 import { radius, spacing, typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
+import { useT } from '@/contexts/LanguageContext';
 
 interface InputProps extends TextInputProps {
   label: string;
@@ -13,6 +14,7 @@ interface InputProps extends TextInputProps {
 
 export function Input({ label, error, secureToggle, ...props }: InputProps) {
   const { colors } = useTheme();
+  const t = useT();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -27,7 +29,12 @@ export function Input({ label, error, secureToggle, ...props }: InputProps) {
           {...props}
         />
         {secureToggle && (
-          <PressableScale onPress={() => setShowPassword(!showPassword)} style={styles.eyeIcon}>
+          <PressableScale
+            onPress={() => setShowPassword(!showPassword)}
+            style={styles.eyeIcon}
+            accessibilityLabel={showPassword ? t('a11y_hide_password') : t('a11y_show_password')}
+            hitSlop={8}
+          >
             <Ionicons
               name={showPassword ? 'eye-off-outline' : 'eye-outline'}
               size={20}

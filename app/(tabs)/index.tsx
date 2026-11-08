@@ -56,7 +56,7 @@ function RatingBadge({ score, count }: { score: number; count: number }) {
   return (
     <Text
       style={{
-        fontSize: 10,
+        fontSize: 11,
         color: "#f59e0b",
         fontWeight: "600",
         marginTop: 2,
@@ -275,12 +275,13 @@ export default function HomeScreen() {
               <View
                 style={{
                   flexDirection: "row",
+                  flexWrap: "wrap",
                   alignItems: "center",
                   gap: 4,
                   marginTop: 2,
                 }}
               >
-                <Ionicons name="eye-outline" size={9} color={colors.text.muted} />
+                <Ionicons name="eye-outline" size={11} color={colors.text.muted} />
                 <Text style={styles.hMeta}>{item.views}</Text>
                 {item.published_at ? (
                   <Text style={[styles.hMeta, { marginLeft: 2 }]}>
@@ -335,7 +336,7 @@ export default function HomeScreen() {
             )}
           </PressableScale>
         ) : (
-          <PressableScale
+          <PressableScale accessibilityLabel={t('login_btn')}
             style={styles.loginBtn}
             onPress={() => router.push("/(auth)/login" as any)}
           >
@@ -596,7 +597,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     },
     statValue: { ...typography.h3, color: colors.primary },
     statLabel: {
-      fontSize: 10,
+      fontSize: 11,
       color: colors.text.secondary,
       textAlign: "center",
     },
@@ -642,7 +643,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       color: colors.text.primary,
       lineHeight: 16,
     },
-    hMeta: { fontSize: 9, color: colors.text.muted },
+    hMeta: { fontSize: 11, color: colors.text.muted },
 
     blogCard: {
       flexDirection: "row",

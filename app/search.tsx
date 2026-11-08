@@ -38,7 +38,7 @@ function StarRow({ score = 0, colors }: { score?: number; colors: ReturnType<typ
   return (
     <View style={{ flexDirection: 'row', gap: 1, marginTop: 2 }}>
       {[1, 2, 3, 4, 5].map(i => (
-        <Text key={i} style={{ fontSize: 9, color: i <= Math.round(score) ? '#f59e0b' : colors.border }}>★</Text>
+        <Text key={i} style={{ fontSize: 11, color: i <= Math.round(score) ? '#f59e0b' : colors.border }}>★</Text>
       ))}
     </View>
   );
@@ -200,8 +200,8 @@ export default function SearchScreen() {
       <View style={styles.cardInfo}>
         <Text style={styles.cardTitle} numberOfLines={2}>{item.title_th}</Text>
         <StarRow score={0} colors={colors} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
-          <Ionicons name="eye-outline" size={9} color={colors.text.muted} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 3, marginTop: 2 }}>
+          <Ionicons name="eye-outline" size={11} color={colors.text.muted} />
           <Text style={styles.cardMeta}>{item.views}</Text>
           {item.published_at ? (
             <Text style={[styles.cardMeta, { marginLeft: 2 }]}>{relativeTime(item.published_at)}</Text>
@@ -232,7 +232,7 @@ export default function SearchScreen() {
     return (
       <View style={styles.pagination}>
         {/* Prev */}
-        <PressableScale
+        <PressableScale accessibilityLabel={t('a11y_prev_page')}
           style={[styles.pageBtn, page === 1 && styles.pageBtnDisabled]}
           onPress={() => handlePage(page - 1)}
           disabled={page === 1}
@@ -258,7 +258,7 @@ export default function SearchScreen() {
         )}
 
         {/* Next */}
-        <PressableScale
+        <PressableScale accessibilityLabel={t('a11y_next_page')}
           style={[styles.pageBtn, page === totalPages && styles.pageBtnDisabled]}
           onPress={() => handlePage(page + 1)}
           disabled={page === totalPages}
@@ -275,7 +275,7 @@ export default function SearchScreen() {
 
       {/* ── Header ── */}
       <View style={styles.header}>
-        <PressableScale onPress={() => router.back()} style={styles.backBtn}>
+        <PressableScale accessibilityLabel={t('common_back')} onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </PressableScale>
         <View style={styles.searchBar}>
@@ -290,7 +290,7 @@ export default function SearchScreen() {
             returnKeyType="search"
           />
           {searchInput.length > 0 && (
-            <PressableScale onPress={clearSearch}>
+            <PressableScale accessibilityLabel={t('a11y_clear_search')} onPress={clearSearch}>
               <Ionicons name="close-circle" size={16} color={colors.text.muted} />
             </PressableScale>
           )}
@@ -379,7 +379,7 @@ export default function SearchScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t('filter_title')}</Text>
-              <PressableScale onPress={() => setFilterVisible(false)}>
+              <PressableScale accessibilityLabel={t('a11y_close')} onPress={() => setFilterVisible(false)}>
                 <Ionicons name="close" size={24} color={colors.text.primary} />
               </PressableScale>
             </View>
@@ -640,7 +640,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       lineHeight: 15,
       fontWeight: '600',
     },
-    cardMeta: { fontSize: 9, color: colors.text.muted },
+    cardMeta: { fontSize: 11, color: colors.text.muted },
 
     // ── Pagination ──
     pagination: {

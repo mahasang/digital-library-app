@@ -27,6 +27,7 @@ export function PressableScale({
   style,
   scaleTo = motion.pressScale,
   haptic = false,
+  accessibilityRole = 'button',
   onPressIn,
   onPressOut,
   children,
@@ -42,6 +43,7 @@ export function PressableScale({
   return (
     <AnimatedPressable
       {...rest}
+      accessibilityRole={accessibilityRole}
       onPressIn={(e) => {
         if (!reduceMotion) scale.value = withSpring(scaleTo, motion.spring.press);
         if (haptic) Haptics.selectionAsync().catch(() => {});

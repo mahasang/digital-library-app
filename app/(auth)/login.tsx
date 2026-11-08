@@ -88,7 +88,7 @@ export default function LoginScreen() {
       <StatusBar style={isDark ? "light" : "dark"} />
 
       {/* Back button */}
-      <PressableScale
+      <PressableScale accessibilityLabel={t('common_back')}
         style={styles.backBtn}
         onPress={() =>
           router.canGoBack() ? router.back() : router.replace("/(tabs)")
