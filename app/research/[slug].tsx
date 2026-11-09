@@ -33,6 +33,7 @@ import {
 } from "react-native";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { PopView } from "@/components/ui/PopView";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -748,21 +749,16 @@ export default function ResearchDetailScreen() {
                 <Text style={styles.noComment}>{t("comment_empty")}</Text>
               ) : (
                 comments.map((c) => {
-                  const initials = c.author_name.slice(0, 2).toUpperCase();
                   const isOwn = !!session && c.user_id === session.user.id;
                   const isEditing = editingCommentId === c.id;
                   return (
                     <View key={c.id} style={styles.commentItem}>
                       <View style={styles.commentAvatar}>
-                        {c.author_avatar_url ? (
-                          <Image
-                            source={{ uri: c.author_avatar_url }}
-                            style={styles.avatarImg}
-                            contentFit="cover"
-                          />
-                        ) : (
-                          <Text style={styles.avatarInitials}>{initials}</Text>
-                        )}
+                        <UserAvatar
+                          uri={c.author_avatar_url}
+                          seed={c.user_id}
+                          size={36}
+                        />
                       </View>
                       <View style={styles.commentBubble}>
                         <View style={styles.commentHeader}>
@@ -1191,8 +1187,6 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       borderColor: colors.primary + "30",
       flexShrink: 0,
     },
-    avatarImg: { width: 36, height: 36 },
-    avatarInitials: { fontSize: 12, fontWeight: "700", color: colors.primary },
     commentBubble: {
       flex: 1,
       backgroundColor: colors.primaryLight,

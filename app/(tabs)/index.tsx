@@ -29,6 +29,7 @@ import {
   View,
 } from "react-native";
 import { PressableScale } from "@/components/ui/PressableScale";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { StaggerItem } from "@/components/ui/StaggerItem";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -296,11 +297,6 @@ export default function HomeScreen() {
     );
   };
 
-  // Avatar / initials ของ user
-  const initials = profile?.full_name
-    ? profile.full_name.slice(0, 2).toUpperCase()
-    : (profile?.email?.slice(0, 2).toUpperCase() ?? "");
-
   return (
     <View style={styles.container}>
       <StatusBar style={isDark ? "light" : "dark"} />
@@ -322,18 +318,11 @@ export default function HomeScreen() {
           <PressableScale
             onPress={() => router.push("/(tabs)/account" as any)}
           >
-            {profile?.avatar_url ? (
-              <Image
-                source={{ uri: profile.avatar_url }}
-                style={styles.avatarImg}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-              />
-            ) : (
-              <View style={styles.avatarBox}>
-                <Text style={styles.avatarText}>{initials || "👤"}</Text>
-              </View>
-            )}
+            <UserAvatar
+              uri={profile?.avatar_url}
+              seed={session.user.id}
+              size={40}
+            />
           </PressableScale>
         ) : (
           <PressableScale accessibilityLabel={t('login_btn')}
@@ -530,20 +519,6 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     headerTitle: { ...typography.h3, color: colors.text.primary },
 
     // Avatar
-    avatarImg: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-    },
-    avatarBox: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    avatarText: { fontSize: 14, fontWeight: "700", color: "#fff" },
     loginBtn: {
       width: 40,
       height: 40,

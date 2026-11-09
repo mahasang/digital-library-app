@@ -2,6 +2,7 @@ import { AboutSection } from "@/components/account/AboutSection";
 import { AppearanceRows } from "@/components/account/AppearanceRows";
 import { createMenuStyles } from "@/components/account/menuStyles";
 import { Button } from "@/components/ui/Button";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FadeInView } from "@/components/ui/FadeInView";
 import { radius, shadows, spacing, typography } from "@/constants/theme";
 import { useT } from "@/contexts/LanguageContext";
@@ -17,7 +18,6 @@ import { getMyProfile, uploadAvatar, UserProfile } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -324,10 +324,6 @@ export default function AccountScreen() {
     setPwConfirm("");
   }
 
-  const initials = profile?.full_name
-    ? profile.full_name.slice(0, 2).toUpperCase()
-    : (profile?.email?.slice(0, 2).toUpperCase() ?? "??");
-
   return (
     <View style={styles.container}>
       <StatusBar style={isDark ? "light" : "dark"} />
@@ -357,19 +353,12 @@ export default function AccountScreen() {
               disabled={avatarLoading}
               style={styles.avatarWrap}
             >
-              {profile?.avatar_url ? (
-                <Image
-                  source={{ uri: profile.avatar_url }}
-                  style={styles.avatarImage}
-                  contentFit="cover"
-                  cachePolicy="memory-disk"
-                  transition={200}
-                />
-              ) : (
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{initials}</Text>
-                </View>
-              )}
+              <UserAvatar
+                uri={profile?.avatar_url}
+                seed={session.user.id}
+                size={64}
+                transition={200}
+              />
               <View style={styles.avatarEditBadge}>
                 <Ionicons name="camera" size={12} color="#fff" />
               </View>
@@ -755,19 +744,6 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     avatarWrap: {
       position: "relative",
     },
-    avatar: {
-      width: 64,
-      height: 64,
-      borderRadius: radius.full,
-      backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    avatarImage: {
-      width: 64,
-      height: 64,
-      borderRadius: radius.full,
-    },
     avatarEditBadge: {
       position: "absolute",
       bottom: -2,
@@ -781,7 +757,6 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       borderWidth: 2,
       borderColor: colors.surface,
     },
-    avatarText: { ...typography.h2, color: "#fff" },
     profileInfo: { flex: 1, gap: 4 },
     fullName: { ...typography.h3, color: colors.text.primary },
     email: { ...typography.bodySmall, color: colors.text.secondary },

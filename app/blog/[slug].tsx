@@ -19,6 +19,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useT } from "@/contexts/LanguageContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSession } from "@/hooks/useSession";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { spacing, typography, radius } from "@/constants/theme";
 import {
@@ -394,21 +395,16 @@ export default function BlogDetailScreen() {
             comments.map((c) => {
               const isOwn = currentUserId && c.user_id === currentUserId;
               const isEditing = editingId === c.id;
-              const initials = c.author_name.slice(0, 2).toUpperCase();
 
               return (
                 <View key={c.id} style={styles.commentItem}>
                   {/* Avatar */}
                   <View style={styles.commentAvatar}>
-                    {c.author_avatar_url ? (
-                      <Image
-                        source={{ uri: c.author_avatar_url }}
-                        style={styles.avatarImg}
-                        contentFit="cover"
-                      />
-                    ) : (
-                      <Text style={styles.avatarInitials}>{initials}</Text>
-                    )}
+                    <UserAvatar
+                      uri={c.author_avatar_url}
+                      seed={c.user_id}
+                      size={36}
+                    />
                   </View>
 
                   {/* Bubble */}
@@ -630,8 +626,6 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       overflow: "hidden",
       flexShrink: 0,
     },
-    avatarImg: { width: 36, height: 36 },
-    avatarInitials: { fontSize: 12, fontWeight: "700", color: colors.primary },
     commentBubble: {
       flex: 1,
       backgroundColor: colors.primaryLight,
