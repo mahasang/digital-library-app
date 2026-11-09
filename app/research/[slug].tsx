@@ -28,12 +28,12 @@ import {
   Share,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { PressableScale } from "@/components/ui/PressableScale";
+import { CommentsTab, type Comment } from "@/components/research/CommentsTab";
+import { RelatedList } from "@/components/research/RelatedList";
 import { PopView } from "@/components/ui/PopView";
-import { UserAvatar } from "@/components/ui/UserAvatar";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -52,64 +52,7 @@ const ACCESS_LABELS: Record<string, { label: string; color: string }> = {
   staff_only: { label: "ພະນັກງານ", color: "#6b7280" },
 };
 
-type Comment = {
-  id: string;
-  content: string;
-  created_at: string;
-  user_id: string;
-  author_name: string;
-  author_avatar_url: string | null;
-};
-
 type RatingStats = { avg_score: number; rating_count: number };
-
-function StarRating({
-  score,
-  onRate,
-  size = 20,
-  readonly = false,
-  colors,
-}: {
-  score: number;
-  onRate?: (s: number) => void;
-  size?: number;
-  readonly?: boolean;
-  colors: ReturnType<typeof useTheme>["colors"];
-}) {
-  return (
-    <View style={{ flexDirection: "row", gap: 8 }}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <PressableScale
-          key={i}
-          onPress={() => !readonly && onRate?.(i)}
-          disabled={readonly}
-          haptic={!readonly}
-          scaleTo={readonly ? 1 : 0.9}
-          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-        >
-          <Text
-            style={{
-              fontSize: size,
-              color: i <= Math.round(score) ? "#f59e0b" : colors.border,
-            }}
-          >
-            ★
-          </Text>
-        </PressableScale>
-      ))}
-    </View>
-  );
-}
-
-function relativeTime(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days <= 0) return "ມື້ນີ້";
-  if (days < 30) return `${days} ວັນ`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months} ເດືອນ`;
-  return `${Math.floor(months / 12)} ປີ`;
-}
 
 type Tab = "abstract" | "comments";
 
@@ -622,244 +565,32 @@ export default function ResearchDetailScreen() {
                   </View>
                 </View>
               )}
-              {/* Related */}
-              {related.length > 0 && (
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>{t("detail_related")}</Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={{ marginTop: spacing.xs }}
-                  >
-                    {related.map((r) => (
-                      <PressableScale
-                        key={r.id}
-                        style={styles.relatedCard}
-                        onPress={() =>
-                          router.push(`/research/${r.slug}` as any)
-                        }
-                      >
-                        {r.cover_image ? (
-                          <Image
-                            source={{ uri: r.cover_image }}
-                            style={styles.relatedCover}
-                            contentFit="cover"
-                            cachePolicy="memory-disk"
-                            transition={200}
-                          />
-                        ) : (
-                          <View
-                            style={[
-                              styles.relatedCover,
-                              {
-                                backgroundColor: colors.primaryLight,
-                                alignItems: "center",
-                                justifyContent: "center",
-                              },
-                            ]}
-                          >
-                            <Ionicons
-                              name="document-text"
-                              size={20}
-                              color={colors.primary}
-                            />
-                          </View>
-                        )}
-                        <Text style={styles.relatedTitle} numberOfLines={2}>
-                          {r.title_th}
-                        </Text>
-                      </PressableScale>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
+              <RelatedList related={related} />
             </View>
           )}
 
           {/* ── Tab: Comments ── */}
           {activeTab === "comments" && (
             <View style={styles.tabContent}>
-              {/* Rating summary */}
-              <View style={styles.ratingCard}>
-                <View style={styles.ratingLeft}>
-                  <Text style={styles.ratingBig}>
-                    {ratingCount > 0 ? avgRating.toFixed(1) : "—"}
-                  </Text>
-                  <StarRating
-                    score={avgRating}
-                    readonly
-                    size={16}
-                    colors={colors}
-                  />
-                  <Text style={styles.ratingCountTxt}>
-                    {ratingCount} {t("rating_count")}
-                  </Text>
-                </View>
-                <View style={styles.ratingRight}>
-                  <Text style={styles.ratingLabel}>
-                    {session ? t("rating_label") : t("rating_login")}
-                  </Text>
-                  {session && (
-                    <StarRating
-                      score={myRating}
-                      onRate={handleRate}
-                      size={32}
-                      readonly={ratingLoading}
-                      colors={colors}
-                    />
-                  )}
-                  {ratingLoading && (
-                    <ActivityIndicator size="small" color={colors.primary} />
-                  )}
-                </View>
-              </View>
-
-              {/* Comment input */}
-              <View style={styles.commentInputRow}>
-                <TextInput
-                  style={styles.commentBox}
-                  placeholder={
-                    session ? t("comment_placeholder") : t("comment_login")
-                  }
-                  placeholderTextColor={colors.text.muted}
-                  value={commentText}
-                  onChangeText={setCommentText}
-                  multiline
-                  maxLength={500}
-                  editable={!!session}
-                />
-                <PressableScale accessibilityLabel={t('a11y_send')}
-                  style={[
-                    styles.commentSend,
-                    (!commentText.trim() || !session) && { opacity: 0.4 },
-                  ]}
-                  onPress={handleComment}
-                  disabled={!commentText.trim() || !session || commentLoading}
-                >
-                  {commentLoading ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                  ) : (
-                    <Ionicons name="send" size={16} color="#fff" />
-                  )}
-                </PressableScale>
-              </View>
-
-              {/* Comment list */}
-              {comments.length === 0 ? (
-                <Text style={styles.noComment}>{t("comment_empty")}</Text>
-              ) : (
-                comments.map((c) => {
-                  const isOwn = !!session && c.user_id === session.user.id;
-                  const isEditing = editingCommentId === c.id;
-                  return (
-                    <View key={c.id} style={styles.commentItem}>
-                      <View style={styles.commentAvatar}>
-                        <UserAvatar
-                          uri={c.author_avatar_url}
-                          seed={c.user_id}
-                          size={36}
-                        />
-                      </View>
-                      <View style={styles.commentBubble}>
-                        <View style={styles.commentHeader}>
-                          <Text style={styles.commentName}>
-                            {c.author_name}
-                          </Text>
-                          <View
-                            style={{
-                              flexDirection: "row",
-                              alignItems: "center",
-                              gap: 8,
-                            }}
-                          >
-                            <Text style={styles.commentTime}>
-                              {relativeTime(c.created_at)}
-                            </Text>
-                            {isOwn && !isEditing && (
-                              <>
-                                <PressableScale accessibilityLabel={t('a11y_edit')}
-                                  onPress={() => {
-                                    setEditingCommentId(c.id);
-                                    setEditingText(c.content);
-                                  }}
-                                >
-                                  <Ionicons
-                                    name="pencil-outline"
-                                    size={12}
-                                    color={colors.text.muted}
-                                  />
-                                </PressableScale>
-                                <PressableScale accessibilityLabel={t('common_delete')}
-                                  onPress={() => handleDeleteComment(c.id)}
-                                >
-                                  <Ionicons
-                                    name="trash-outline"
-                                    size={12}
-                                    color={colors.error}
-                                  />
-                                </PressableScale>
-                              </>
-                            )}
-                          </View>
-                        </View>
-
-                        {isEditing ? (
-                          <View style={{ gap: 6 }}>
-                            <TextInput
-                              style={styles.commentBox}
-                              value={editingText}
-                              onChangeText={setEditingText}
-                              multiline
-                              maxLength={500}
-                              autoFocus
-                            />
-                            <View
-                              style={{
-                                flexDirection: "row",
-                                gap: 8,
-                                justifyContent: "flex-end",
-                              }}
-                            >
-                              <PressableScale
-                                onPress={() => {
-                                  setEditingCommentId(null);
-                                  setEditingText("");
-                                }}
-                              >
-                                <Text
-                                  style={{
-                                    fontSize: 12,
-                                    color: colors.text.muted,
-                                  }}
-                                >
-                                  {t("common_cancel")}
-                                </Text>
-                              </PressableScale>
-                              <PressableScale
-                                onPress={() =>
-                                  handleEditComment(c.id, editingText)
-                                }
-                              >
-                                <Text
-                                  style={{
-                                    fontSize: 12,
-                                    color: colors.primary,
-                                    fontWeight: "600",
-                                  }}
-                                >
-                                  {t("account_save")}
-                                </Text>
-                              </PressableScale>
-                            </View>
-                          </View>
-                        ) : (
-                          <Text style={styles.commentText}>{c.content}</Text>
-                        )}
-                      </View>
-                    </View>
-                  );
-                })
-              )}
+              <CommentsTab
+                comments={comments}
+                commentText={commentText}
+                setCommentText={setCommentText}
+                commentLoading={commentLoading}
+                handleComment={handleComment}
+                editingCommentId={editingCommentId}
+                setEditingCommentId={setEditingCommentId}
+                editingText={editingText}
+                setEditingText={setEditingText}
+                handleEditComment={handleEditComment}
+                handleDeleteComment={handleDeleteComment}
+                session={session}
+                myRating={myRating}
+                ratingLoading={ratingLoading}
+                handleRate={handleRate}
+                avgRating={avgRating}
+                ratingCount={ratingCount}
+              />
             </View>
           )}
         </FadeInView>
@@ -1097,119 +828,9 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       paddingVertical: spacing.xs,
     },
     keywordText: { ...typography.caption, color: colors.primary },
-    relatedCard: {
-      width: 100,
-      marginRight: spacing.sm,
-      backgroundColor: colors.surface,
-      borderRadius: radius.md,
-      overflow: "hidden",
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    relatedCover: { width: 100, height: 140 },
-    relatedTitle: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: colors.text.primary,
-      padding: spacing.xs,
-      lineHeight: 15,
-    },
 
     // ── Rating Card ──
-    ratingCard: {
-      flexDirection: "row",
-      backgroundColor: colors.primaryLight,
-      borderRadius: radius.lg,
-      padding: spacing.md,
-      gap: spacing.lg,
-      alignItems: "center",
-    },
-    ratingLeft: {
-      alignItems: "center",
-      gap: 4,
-      paddingRight: spacing.md,
-      borderRightWidth: 1,
-      borderRightColor: colors.border,
-    },
-    ratingBig: { ...typography.h2, color: colors.primary, fontWeight: "700" },
-    ratingCountTxt: { ...typography.caption, color: colors.text.secondary },
-    ratingRight: { flex: 1, gap: 8, alignItems: "flex-start" },
-    ratingLabel: { ...typography.caption, color: colors.text.secondary },
 
     // ── Comments ──
-    commentInputRow: {
-      flexDirection: "row",
-      gap: spacing.sm,
-      alignItems: "flex-end",
-    },
-    commentBox: {
-      flex: 1,
-      minHeight: 44,
-      maxHeight: 120,
-      borderWidth: 1.5,
-      borderColor: colors.border,
-      borderRadius: radius.md,
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm,
-      ...typography.body,
-      color: colors.text.primary,
-      backgroundColor: colors.surface,
-    },
-    commentSend: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: colors.primary,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    noComment: {
-      ...typography.caption,
-      color: colors.text.muted,
-      textAlign: "center",
-      paddingVertical: spacing.lg,
-    },
-    commentItem: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: spacing.sm,
-      marginTop: spacing.sm,
-    },
-    commentAvatar: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      backgroundColor: colors.primaryLight,
-      alignItems: "center",
-      justifyContent: "center",
-      overflow: "hidden",
-      borderWidth: 1.5,
-      borderColor: colors.primary + "30",
-      flexShrink: 0,
-    },
-    commentBubble: {
-      flex: 1,
-      backgroundColor: colors.primaryLight,
-      borderRadius: radius.lg,
-      borderTopLeftRadius: 4,
-      padding: spacing.sm,
-      gap: 4,
-    },
-    commentHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-    },
-    commentName: { fontSize: 12, fontWeight: "700", color: colors.primary },
-    commentTime: {
-      ...typography.caption,
-      color: colors.text.muted,
-      fontSize: 12,
-    },
-    commentText: {
-      ...typography.bodySmall,
-      color: colors.text.primary,
-      lineHeight: 20,
-    },
   });
 }
