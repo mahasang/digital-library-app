@@ -43,3 +43,7 @@ app-example
 /ios
 /android
 supabase/.temp/
+
+# build artifacts (never commit test builds)
+*.apk
+*.aab

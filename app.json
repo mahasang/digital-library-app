@@ -9,9 +9,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "assetBundlePatterns": [
-      "**/*",
-      "assets/pdfjs/*",
-      "assets/stpageflip/*"
+      "**/*"
     ],
     "ios": {
       "supportsTablet": true
