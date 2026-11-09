@@ -314,6 +314,24 @@ export const translations = {
     en: "Invalid email or password",
     vi: "Email hoặc mật khẩu không đúng",
   },
+  login_err_network: {
+    lo: "ເຊື່ອມຕໍ່ອິນເຕີເນັດບໍ່ໄດ້ ກະລຸນາກວດສອບເນັດແລ້ວລອງໃໝ່",
+    th: "เชื่อมต่ออินเทอร์เน็ตไม่ได้ กรุณาตรวจสอบเน็ตแล้วลองใหม่",
+    en: "Can't connect. Check your internet connection and try again.",
+    vi: "Không thể kết nối. Hãy kiểm tra mạng rồi thử lại.",
+  },
+  login_err_rate_limit: {
+    lo: "ລອງເຂົ້າສູ່ລະບົບຫຼາຍເກີນໄປ ກະລຸນາລໍຖ້າສອງສາມນາທີແລ້ວລອງໃໝ່",
+    th: "ลองเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่",
+    en: "Too many attempts. Please wait a few minutes and try again.",
+    vi: "Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.",
+  },
+  login_err_unconfirmed: {
+    lo: "ອີເມວຍັງບໍ່ໄດ້ຢືນຢັນ ກະລຸນາກວດກ່ອງຈົດໝາຍເພື່ອຢືນຢັນກ່ອນ",
+    th: "อีเมลยังไม่ได้ยืนยัน กรุณาตรวจกล่องจดหมายแล้วกดลิงก์ยืนยันก่อน",
+    en: "Email not confirmed yet. Check your inbox and confirm it first.",
+    vi: "Email chưa được xác nhận. Hãy kiểm tra hộp thư và xác nhận trước.",
+  },
   register_title: {
     lo: "ສະໝັກສະມາຊິກ",
     th: "สมัครสมาชิก",

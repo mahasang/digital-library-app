@@ -5,6 +5,8 @@ import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import { signInWithGoogle } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import type { TranslationKey } from "@/constants/translations";
+import { isAuthRetryableFetchError, type AuthError } from "@supabase/supabase-js";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
@@ -22,6 +24,17 @@ import {
   View,
 } from "react-native";
 import { PressableScale } from "@/components/ui/PressableScale";
+
+// แยกสาเหตุที่ login ไม่ผ่าน เพื่อไม่ให้ทุกกรณีขึ้นว่า "รหัสผ่านไม่ถูกต้อง"
+// (เน็ตหลุด / ลองบ่อยเกินไป / อีเมลยังไม่ยืนยัน ไม่ใช่เรื่องรหัสผ่าน) — กรณีอื่นๆ ใช้ข้อความเดิม
+function loginErrorKey(error: AuthError): TranslationKey {
+  if (isAuthRetryableFetchError(error)) return "login_err_network";
+  if (error.status === 429 || error.code === "over_request_rate_limit") {
+    return "login_err_rate_limit";
+  }
+  if (error.code === "email_not_confirmed") return "login_err_unconfirmed";
+  return "login_wrong_pw";
+}
 
 export default function LoginScreen() {
   const { colors, isDark } = useTheme();
@@ -58,7 +71,7 @@ export default function LoginScreen() {
     });
     setLoading(false);
     if (error) {
-      Alert.alert(t("login_fail"), t("login_wrong_pw"));
+      Alert.alert(t("login_fail"), t(loginErrorKey(error)));
       return;
     }
     router.replace("/(tabs)");
