@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import { PressableScale } from '@/components/ui/PressableScale';
 import * as Haptics from 'expo-haptics';
+import { useReducedMotion } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -41,6 +42,12 @@ function SwipeableCard({
   // สถานะเปิด/ปิด: ref ให้ PanResponder อ่านค่าล่าสุด, state ใช้แสดงแผ่นโปร่งใสทับการ์ดตอนเปิด
   const isOpen = useRef(false);
   const [open, setOpen] = useState(false);
+  // ตอนลบ: หลังการ์ดเลื่อนออกแล้ว ให้ความสูงหดเหลือ 0 + จางหาย เพื่อให้การ์ดล่างค่อยๆ เลื่อนขึ้น (ไม่กระโดด)
+  const reduceMotion = useReducedMotion();
+  const measuredH = useRef(0);
+  const collapseH = useRef(new Animated.Value(0)).current;
+  const fade = useRef(new Animated.Value(1)).current;
+  const [collapsing, setCollapsing] = useState(false);
 
   function closeCard() {
     isOpen.current = false;
@@ -85,44 +92,64 @@ function SwipeableCard({
     })
   ).current;
 
+  function collapseThenRemove() {
+    if (reduceMotion || measuredH.current <= 0) {
+      onRemove();
+      return;
+    }
+    collapseH.setValue(measuredH.current);
+    setCollapsing(true);
+    Animated.parallel([
+      Animated.timing(collapseH, { toValue: 0, duration: 200, useNativeDriver: false }),
+      Animated.timing(fade, { toValue: 0, duration: 200, useNativeDriver: false }),
+    ]).start(() => onRemove());
+  }
+
   function handleRemove() {
     Alert.alert(t('fav_remove'), t('fav_remove_q'), [
       { text: t('common_cancel'), style: 'cancel', onPress: closeCard },
       {
         text: t('common_delete'), style: 'destructive', onPress: () => {
-          Animated.timing(translateX, { toValue: -400, duration: 250, useNativeDriver: true }).start(() => onRemove());
+          Animated.timing(translateX, { toValue: -400, duration: 250, useNativeDriver: true }).start(() => collapseThenRemove());
         },
       },
     ]);
   }
 
   return (
-    <View style={{ position: 'relative', marginBottom: spacing.sm }}>
-      {/* พื้นหลังแดง */}
-      <View style={styles.swipeBg}>
-        <PressableScale onPress={handleRemove} style={styles.swipeAction}>
-          <Ionicons name="trash-outline" size={22} color="#fff" />
-          <Text style={styles.swipeText}>{t('common_delete')}</Text>
-        </PressableScale>
+    <Animated.View
+      onLayout={(e) => {
+        if (!collapsing) measuredH.current = e.nativeEvent.layout.height;
+      }}
+      style={collapsing ? { height: collapseH, opacity: fade, overflow: 'hidden' } : undefined}
+    >
+      <View style={{ position: 'relative', marginBottom: spacing.sm }}>
+        {/* พื้นหลังแดง */}
+        <View style={styles.swipeBg}>
+          <PressableScale onPress={handleRemove} style={styles.swipeAction}>
+            <Ionicons name="trash-outline" size={22} color="#fff" />
+            <Text style={styles.swipeText}>{t('common_delete')}</Text>
+          </PressableScale>
+        </View>
+        {/* Card */}
+        <Animated.View
+          style={{ transform: [{ translateX }] }}
+          {...panResponder.panHandlers}
+        >
+          <ResearchRowCard item={item} onPress={onPress} showDownloads />
+          {/* การ์ดเปิดอยู่ → แผ่นโปร่งใสทับการ์ด แตะเพื่อปิด (ไม่ให้ไปเปิดรายละเอียด) */}
+          {open && (
+            <View
+              style={StyleSheet.absoluteFill}
+              {...closePan.panHandlers}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={t('common_cancel')}
+            />
+          )}
+        </Animated.View>
       </View>
-      {/* Card */}
-      <Animated.View
-        style={{ transform: [{ translateX }] }}
-        {...panResponder.panHandlers}
-      >
-        <ResearchRowCard item={item} onPress={onPress} showDownloads />
-        {/* การ์ดเปิดอยู่ → แผ่นโปร่งใสทับการ์ด แตะเพื่อปิด (ไม่ให้ไปเปิดรายละเอียด) */}
-        {open && (
-          <View
-            style={StyleSheet.absoluteFill}
-            {...closePan.panHandlers}
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={t('common_cancel')}
-          />
-        )}
-      </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 
