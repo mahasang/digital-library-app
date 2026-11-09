@@ -14,6 +14,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Pdf, { type PdfRef } from "react-native-pdf";
 import { spacing, typography, radius } from "@/constants/theme";
+import type { TranslationKey } from "@/constants/translations";
+import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import { getResearchPdfUrl } from "@/lib/research";
 
@@ -24,7 +26,7 @@ import { getResearchPdfUrl } from "@/lib/research";
 type ViewerState =
   | { status: "loading-url" }
   | { status: "ready"; url: string }
-  | { status: "error"; message: string };
+  | { status: "error"; messageKey: TranslationKey; detail?: string };
 
 // ─────────────────────────────────────────────────────────
 // Component
@@ -33,6 +35,7 @@ type ViewerState =
 export default function NativePdfScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { colors, isDark } = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const styles = useMemo(
     () => createStyles(colors, insets.top),
@@ -57,7 +60,7 @@ export default function NativePdfScreen() {
     if (!signedUrl) {
       setState({
         status: "error",
-        message: "ບໍ່ສາມາດດຶງ URL ຂອງ PDF ໄດ້\nກວດສອບສິດທິ໌ ຫຼື ລອງໃໝ່",
+        messageKey: "pdf_err_no_url",
       });
       return;
     }
@@ -94,20 +97,20 @@ export default function NativePdfScreen() {
           onPress={() => router.back()}
           style={styles.iconBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          accessibilityLabel="ກັບໄປ"
+          accessibilityLabel={t("common_back")}
         >
           <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
         </TouchableOpacity>
 
         <Text style={styles.headerTitle} numberOfLines={1}>
-          ອ່ານ PDF
+          {t("pdf_title")}
         </Text>
 
         <TouchableOpacity
           onPress={loadPdf}
           style={styles.iconBtn}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          accessibilityLabel="ໂຫລດໃໝ່"
+          accessibilityLabel={t("pdf_reload")}
         >
           <Ionicons name="refresh-outline" size={20} color={colors.text.secondary} />
         </TouchableOpacity>
@@ -117,7 +120,7 @@ export default function NativePdfScreen() {
       {state.status === "loading-url" && (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>ກຳລັງດຶງ URL...</Text>
+          <Text style={styles.loadingText}>{t("pdf_loading_url")}</Text>
         </View>
       )}
 
@@ -125,14 +128,17 @@ export default function NativePdfScreen() {
       {state.status === "error" && (
         <View style={styles.center}>
           <Ionicons name="alert-circle-outline" size={52} color={colors.error} />
-          <Text style={styles.errorTitle}>ໂຫລດ PDF ບໍ່ໄດ້</Text>
-          <Text style={styles.errorSub}>{state.message}</Text>
+          <Text style={styles.errorTitle}>{t("common_pdf_error")}</Text>
+          <Text style={styles.errorSub}>
+            {t(state.messageKey)}
+            {state.detail ? `: ${state.detail}` : ""}
+          </Text>
           <TouchableOpacity style={styles.retryBtn} onPress={loadPdf}>
             <Ionicons name="refresh-outline" size={15} color={colors.primary} />
-            <Text style={styles.retryText}>ລອງໃໝ່</Text>
+            <Text style={styles.retryText}>{t("common_pdf_retry")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.back()} style={styles.backLink}>
-            <Text style={styles.backLinkText}>ກັບໄປ</Text>
+            <Text style={styles.backLinkText}>{t("common_back")}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -144,7 +150,7 @@ export default function NativePdfScreen() {
           {isLoading && (
             <View style={styles.pdfLoadingOverlay}>
               <ActivityIndicator size="large" color={colors.primary} />
-              <Text style={styles.loadingText}>ກຳລັງໂຫລດ PDF...</Text>
+              <Text style={styles.loadingText}>{t("common_pdf_loading")}</Text>
             </View>
           )}
 
@@ -167,7 +173,8 @@ export default function NativePdfScreen() {
               setIsLoading(false);
               setState({
                 status: "error",
-                message: "ເກີດຂໍ້ຜິດພາດ: " + String(error).substring(0, 100),
+                messageKey: "pdf_err_generic",
+                detail: String(error).substring(0, 100),
               });
             }}
             onLoadProgress={() => {
@@ -191,7 +198,7 @@ export default function NativePdfScreen() {
                 onPress={goToPrev}
                 disabled={currentPage <= 1}
                 style={[styles.navBtn, currentPage <= 1 && styles.navBtnDisabled]}
-                accessibilityLabel="ໜ້າກ່ອນ"
+                accessibilityLabel={t("pdf_prev_page")}
               >
                 <Ionicons
                   name="chevron-back"
@@ -208,7 +215,7 @@ export default function NativePdfScreen() {
                 onPress={goToNext}
                 disabled={currentPage >= totalPages}
                 style={[styles.navBtn, currentPage >= totalPages && styles.navBtnDisabled]}
-                accessibilityLabel="ໜ້າຕໍ່ໄປ"
+                accessibilityLabel={t("pdf_next_page")}
               >
                 <Ionicons
                   name="chevron-forward"

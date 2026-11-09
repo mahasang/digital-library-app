@@ -716,6 +716,38 @@ export const translations = {
     vi: "Không thể tải PDF",
   },
   common_pdf_retry: { lo: "ລອງໃໝ່", th: "ลองใหม่", en: "Retry", vi: "Thử lại" },
+  pdf_title: { lo: "ອ່ານ PDF", th: "อ่าน PDF", en: "Read PDF", vi: "Đọc PDF" },
+  pdf_reload: { lo: "ໂຫລດໃໝ່", th: "โหลดใหม่", en: "Reload", vi: "Tải lại" },
+  pdf_prev_page: {
+    lo: "ໜ້າກ່ອນ",
+    th: "หน้าก่อนหน้า",
+    en: "Previous page",
+    vi: "Trang trước",
+  },
+  pdf_next_page: {
+    lo: "ໜ້າຕໍ່ໄປ",
+    th: "หน้าถัดไป",
+    en: "Next page",
+    vi: "Trang tiếp theo",
+  },
+  pdf_loading_url: {
+    lo: "ກຳລັງດຶງ URL...",
+    th: "กำลังดึง URL...",
+    en: "Fetching URL...",
+    vi: "Đang lấy URL...",
+  },
+  pdf_err_no_url: {
+    lo: "ບໍ່ສາມາດດຶງ URL ຂອງ PDF ໄດ້\nກວດສອບສິດທິ໌ ຫຼື ລອງໃໝ່",
+    th: "ไม่สามารถดึง URL ของ PDF ได้\nตรวจสอบสิทธิ์หรือลองใหม่",
+    en: "Cannot get the PDF URL.\nCheck your access or try again.",
+    vi: "Không thể lấy URL của PDF.\nKiểm tra quyền truy cập hoặc thử lại.",
+  },
+  pdf_err_generic: {
+    lo: "ເກີດຂໍ້ຜິດພາດ",
+    th: "เกิดข้อผิดพลาด",
+    en: "An error occurred",
+    vi: "Đã xảy ra lỗi",
+  },
   common_forgot_msg: {
     lo: "ກະລຸນາຕິດຕໍ່ຜູ້ດູແລລະບົບ ຫຼື ສົ່ງອີເມວ info@digitallibrary.la",
     th: "กรุณาติดต่อผู้ดูแลระบบหรือส่งอีเมล info@digitallibrary.la",
