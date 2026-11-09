@@ -1,3 +1,4 @@
+import { HapticTab } from "@/components/haptic-tab";
 import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
@@ -29,6 +30,7 @@ export default function TabsLayout() {
           left: 0, // เพิ่ม
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarButton: HapticTab,
       }}
     >
       <Tabs.Screen
