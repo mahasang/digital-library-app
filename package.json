@@ -61,7 +61,6 @@
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
     "page-flip": "^1.2.0",
-    "pdfjs-dist": "^3.11.174",
     "typescript": "~5.9.2"
   },
   "private": true
