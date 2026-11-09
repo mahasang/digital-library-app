@@ -25,7 +25,7 @@ export function OfflineBanner({ isOnline }: { isOnline: boolean }) {
       ]}
     >
       <Ionicons name="cloud-offline-outline" size={16} color="#fff" />
-      <Text style={styles.text}>ບໍ່ມີການເຊື່ອມຕໍ່ອິນເຕີເນັດ — ສະແດງຂໍ້ມູນທີ່ຖືກ cache</Text>
+      <Text style={styles.text}>{t('offline_banner')}</Text>
     </Animated.View>
   );
 }

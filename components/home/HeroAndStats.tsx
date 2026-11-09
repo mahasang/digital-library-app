@@ -30,7 +30,7 @@ export function HeroAndStats({ stats }: Props) {
         <View style={styles.heroContent}>
           <Text style={styles.heroTitle}>{t("home_welcome")}</Text>
           <Text style={styles.heroSubtitle}>
-            ຄົ້ນຫາງານວິໄຈກວ່າ {stats.research} ລາຍການ
+            {t("home_hero_sub").replace("{n}", String(stats.research))}
           </Text>
           <PressableScale
             style={styles.heroBtn}

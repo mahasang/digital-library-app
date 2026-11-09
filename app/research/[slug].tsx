@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { FadeInView } from "@/components/ui/FadeInView";
 import { radius, shadows, spacing, typography } from "@/constants/theme";
 import { useT } from "@/contexts/LanguageContext";
+import type { TranslationKey } from "@/constants/translations";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { useSession } from "@/hooks/useSession";
 import { useTheme } from "@/hooks/useTheme";
@@ -44,12 +45,12 @@ function toAD(year: number) {
   return year > 2500 ? year - 543 : year;
 }
 
-const ACCESS_LABELS: Record<string, { label: string; color: string }> = {
-  public: { label: "ສາທາລະນະ", color: "#22c55e" },
-  read_only: { label: "ອ່ານໄດ້", color: "#3b82f6" },
-  metadata_only: { label: "ຂໍ້ມູນດ່ວນ", color: "#f59e0b" },
-  member_only: { label: "ສະມາຊິກ", color: "#8b5cf6" },
-  staff_only: { label: "ພະນັກງານ", color: "#6b7280" },
+const ACCESS_LABELS: Record<string, { labelKey: TranslationKey; color: string }> = {
+  public: { labelKey: "filter_public", color: "#22c55e" },
+  read_only: { labelKey: "filter_readonly", color: "#3b82f6" },
+  metadata_only: { labelKey: "filter_meta", color: "#f59e0b" },
+  member_only: { labelKey: "access_member_only", color: "#8b5cf6" },
+  staff_only: { labelKey: "access_staff_only", color: "#6b7280" },
 };
 
 type RatingStats = { avg_score: number; rating_count: number };
@@ -275,7 +276,7 @@ export default function ResearchDetailScreen() {
   }
 
   async function handleDeleteComment(commentId: string) {
-    Alert.alert(t("common_delete"), "ທ່ານຕ້ອງການລຶບຄຳເຫັນນີ້ບໍ?", [
+    Alert.alert(t("common_delete"), t("blog_comment_delete_confirm"), [
       { text: t("common_cancel"), style: "cancel" },
       {
         text: t("common_delete"),
@@ -443,7 +444,7 @@ export default function ResearchDetailScreen() {
                   <Text
                     style={[styles.accessText, { color: accessInfo.color }]}
                   >
-                    {accessInfo.label}
+                    {t(accessInfo.labelKey)}
                   </Text>
                 </View>
               )}
@@ -479,7 +480,7 @@ export default function ResearchDetailScreen() {
             {[
               {
                 icon: "calendar-outline",
-                label: "ປີ",
+                label: t("detail_year"),
                 value: toAD(item.year).toString(),
               },
               {
@@ -489,12 +490,12 @@ export default function ResearchDetailScreen() {
               },
               {
                 icon: "folder-outline",
-                label: "ໝວດ",
+                label: t("detail_category"),
                 value: categoryName || "—",
               },
               {
                 icon: "heart-outline",
-                label: "ມັກ",
+                label: t("detail_likes"),
                 value: favCount.toString(),
               },
             ].map((d, i) => (

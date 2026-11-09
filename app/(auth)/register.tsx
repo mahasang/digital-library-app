@@ -65,7 +65,7 @@ export default function RegisterScreen() {
     });
     setLoading(false);
     if (error) {
-      Alert.alert(t('register_fail'), 'ອີເມວນີ້ອາດຖືກໃຊ້ແລ້ວ ຫຼື ເກີດຂໍ້ຜິດພາດ');
+      Alert.alert(t('register_fail'), t('register_fail_msg'));
       return;
     }
 

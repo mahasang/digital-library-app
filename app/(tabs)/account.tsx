@@ -8,6 +8,7 @@ import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FadeInView } from "@/components/ui/FadeInView";
 import { radius, shadows, spacing, typography } from "@/constants/theme";
 import { useT } from "@/contexts/LanguageContext";
+import type { TranslationKey } from "@/constants/translations";
 import { useSession } from "@/hooks/useSession";
 import { useTheme } from "@/hooks/useTheme";
 import { signOut } from "@/lib/auth";
@@ -46,13 +47,13 @@ function formatYMD(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-const ROLE_LABELS: Record<string, string> = {
-  guest: "ຜູ້ຢ້ຽມຊົມ",
-  member: "ສະມາຊິກ",
-  staff: "ບຸກຄະລາກອນ",
-  librarian: "ບັນນາຮັກ",
-  admin: "ຜູ້ດູແລລະບົບ",
-  super_admin: "ຜູ້ດູແລລະບົບສູງສຸດ",
+const ROLE_KEYS: Record<string, TranslationKey> = {
+  guest: "role_guest",
+  member: "role_member",
+  staff: "role_staff",
+  librarian: "role_librarian",
+  admin: "role_admin",
+  super_admin: "role_super_admin",
 };
 
 export default function AccountScreen() {
@@ -369,7 +370,7 @@ export default function AccountScreen() {
               {profile?.role && (
                 <View style={styles.roleBadge}>
                   <Text style={styles.roleText}>
-                    {ROLE_LABELS[profile.role] ?? profile.role}
+                    {ROLE_KEYS[profile.role] ? t(ROLE_KEYS[profile.role]) : profile.role}
                   </Text>
                 </View>
               )}

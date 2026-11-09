@@ -58,7 +58,7 @@ export default function ResetPasswordScreen() {
               <Ionicons name="checkmark-circle" size={48} color={colors.success} />
             </View>
             <Text style={styles.title}>{t('common_pw_changed')}</Text>
-            <Text style={styles.subtitle}>ລະຫັດຜ່ານຂອງທ່ານໄດ້ຖືກປ່ຽນແລ້ວ</Text>
+            <Text style={styles.subtitle}>{t('reset_done_text')}</Text>
             <Button
               title={t('login_btn')}
               onPress={() => router.replace('/(tabs)' as any)}
@@ -67,8 +67,8 @@ export default function ResetPasswordScreen() {
           </View>
         ) : (
           <View style={styles.form}>
-            <Text style={styles.title}>ຕັ້ງລະຫັດຜ່ານໃໝ່</Text>
-            <Text style={styles.subtitle}>ປ້ອນລະຫັດຜ່ານໃໝ່ຂອງທ່ານ</Text>
+            <Text style={styles.title}>{t('reset_title')}</Text>
+            <Text style={styles.subtitle}>{t('reset_subtitle')}</Text>
             <Input
               label={t('pw_new')}
               placeholder={t('pw_min8')}
@@ -85,7 +85,7 @@ export default function ResetPasswordScreen() {
               secureTextEntry
             />
             <Button
-              title="ຕັ້ງລະຫັດຜ່ານໃໝ່"
+              title={t('reset_title')}
               onPress={handleReset}
               loading={loading}
               style={{ marginTop: spacing.sm }}

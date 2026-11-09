@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { spacing, typography, radius, shadows } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/contexts/LanguageContext';
+import type { TranslationKey } from "@/constants/translations";
 import { formatRelativeDays } from '@/lib/relativeTime';
 import { getPublicResearch, ResearchItem } from '@/lib/research';
 import { setCache, getCache, CACHE_KEYS } from '@/lib/cache';
@@ -31,11 +32,11 @@ const NUM_COLUMNS = 3;
 const CARD_WIDTH = (SCREEN_WIDTH - SIDE_PADDING * 2 - CARD_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 const COVER_HEIGHT = Math.round(CARD_WIDTH * 1.4);
 
-// 3 หมวดหมู่โดดเด่น (slug, ชื่อภาษาลาว)
-const FEATURED_CATEGORIES = [
-  { slug: 'science',     name: 'ວິທະຍາສາດພື້ນຖານ' },
-  { slug: 'it',          name: 'ເຕັກໂນໂລຊີສາລະສົນເທດ' },
-  { slug: 'engineering', name: 'ວິສະວະກຳສາດ' },
+// 3 หมวดหมู่โดดเด่น (slug, key ชื่อหมวดตามภาษา)
+const FEATURED_CATEGORIES: { slug: string; nameKey: TranslationKey }[] = [
+  { slug: 'science',     nameKey: 'cat_science' },
+  { slug: 'it',          nameKey: 'cat_it' },
+  { slug: 'engineering', nameKey: 'cat_engineering' },
 ];
 
 type SectionData = {
@@ -195,7 +196,7 @@ export default function ShelfScreen() {
           return (
             <View key={cat.slug} style={styles.section}>
               <SectionHeader
-                title={cat.name}
+                title={t(cat.nameKey)}
                 total={sec.total}
                 onSeeAll={() => router.push(`/search?category=${cat.slug}`)}
               />

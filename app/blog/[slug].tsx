@@ -191,7 +191,7 @@ export default function BlogDetailScreen() {
     });
 
     if (error) {
-      Alert.alert("ຜິດພາດ", "ບໍ່ສາມາດສົ່ງຄຳເຫັນໄດ້");
+      Alert.alert(t("common_error"), t("common_comment_error"));
     } else {
       setCommentText("");
       await loadComments(post.id);
@@ -205,9 +205,9 @@ export default function BlogDetailScreen() {
       t("blog_comment_delete_confirm"),
       "",
       [
-        { text: "ຍົກເລີກ", style: "cancel" },
+        { text: t("common_cancel"), style: "cancel" },
         {
-          text: "ລຶບ",
+          text: t("common_delete"),
           style: "destructive",
           onPress: async () => {
             await supabase.from("comments").delete().eq("id", commentId);
@@ -243,7 +243,7 @@ export default function BlogDetailScreen() {
     return (
       <View style={[styles.container, styles.center]}>
         <Ionicons name="alert-circle-outline" size={48} color={colors.text.muted} />
-        <Text style={styles.emptyText}>ບໍ່ພົບບົດຄວາມ</Text>
+        <Text style={styles.emptyText}>{t("blog_not_found")}</Text>
         <PressableScale onPress={() => router.back()} style={styles.backBtn}>
           <Text style={styles.backBtnText}>{t("blog_back")}</Text>
         </PressableScale>
@@ -308,7 +308,7 @@ export default function BlogDetailScreen() {
           {isFromCache && (
             <View style={styles.cacheBadge}>
               <Ionicons name="cloud-offline-outline" size={12} color={colors.text.muted} />
-              <Text style={styles.cacheBadgeText}>ສະແດງຂໍ້ມູນທີ່ບັນທຶກໄວ້</Text>
+              <Text style={styles.cacheBadgeText}>{t("blog_cached_badge")}</Text>
             </View>
           )}
           <Text style={styles.content}>{content}</Text>
@@ -438,14 +438,14 @@ export default function BlogDetailScreen() {
                             }}
                           >
                             <Text style={{ fontSize: 12, color: colors.text.muted }}>
-                              ຍົກເລີກ
+                              {t("common_cancel")}
                             </Text>
                           </PressableScale>
                           <PressableScale
                             onPress={() => handleEditComment(c.id, editingText)}
                           >
                             <Text style={{ fontSize: 12, color: colors.primary, fontWeight: "600" }}>
-                              ບັນທຶກ
+                              {t("account_save")}
                             </Text>
                           </PressableScale>
                         </View>
