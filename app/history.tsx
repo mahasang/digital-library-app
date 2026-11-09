@@ -11,15 +11,16 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { spacing, typography, radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
-import { useT } from '@/contexts/LanguageContext';
+import { useLanguage, useT } from '@/contexts/LanguageContext';
+import { dateLocale } from '@/lib/relativeTime';
 import { ResearchRowCard } from '@/components/ui/ResearchRowCard';
-import { TranslationKey } from '@/constants/translations';
+import { AppLanguage, TranslationKey } from '@/constants/translations';
 import { getReadingHistory, ReadingHistoryItem, clearAllHistory, removeHistoryItem } from '@/lib/profile';
 import { ResearchCardSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 
-function getDateLabel(dateStr: string, t: (key: TranslationKey) => string): string {
+function getDateLabel(dateStr: string, t: (key: TranslationKey) => string, language: AppLanguage): string {
   const date = new Date(dateStr);
   const today = new Date();
   const yesterday = new Date(today);
@@ -27,15 +28,15 @@ function getDateLabel(dateStr: string, t: (key: TranslationKey) => string): stri
 
   if (date.toDateString() === today.toDateString()) return t('today');
   if (date.toDateString() === yesterday.toDateString()) return t('yesterday');
-  return date.toLocaleDateString('lo-LA', { day: 'numeric', month: 'long', year: 'numeric' });
+  return date.toLocaleDateString(dateLocale(language), { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 // group items by date อ่านจริง (read_at) — ไม่ใช้ published_at ของ research_items
 // เพราะนั่นคือวันที่ตีพิมพ์ ไม่เกี่ยวกับวันที่ user เปิดอ่าน
-function groupByDate(items: ReadingHistoryItem[], t: (key: TranslationKey) => string): { title: string; data: ReadingHistoryItem[] }[] {
+function groupByDate(items: ReadingHistoryItem[], t: (key: TranslationKey) => string, language: AppLanguage): { title: string; data: ReadingHistoryItem[] }[] {
   const groups: Record<string, ReadingHistoryItem[]> = {};
   items.forEach(item => {
-    const label = getDateLabel(item.read_at, t);
+    const label = getDateLabel(item.read_at, t, language);
     if (!groups[label]) groups[label] = [];
     groups[label].push(item);
   });
@@ -144,6 +145,7 @@ function SwipeableHistoryCard({
 export default function HistoryScreen() {
   const { colors, isDark } = useTheme();
   const t = useT();
+  const { language } = useLanguage();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [items, setItems] = useState<ReadingHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -179,7 +181,7 @@ export default function HistoryScreen() {
     ]);
   }
 
-  const sections = useMemo(() => groupByDate(items, t), [items, t]);
+  const sections = useMemo(() => groupByDate(items, t, language), [items, t, language]);
 
   return (
     <View style={styles.container}>

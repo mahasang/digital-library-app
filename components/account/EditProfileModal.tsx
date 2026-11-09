@@ -2,7 +2,8 @@ import { createModalStyles } from "@/components/account/modalStyles";
 import { Button } from "@/components/ui/Button";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { spacing } from "@/constants/theme";
-import { useT } from "@/contexts/LanguageContext";
+import { useLanguage, useT } from "@/contexts/LanguageContext";
+import { dateLocale } from "@/lib/relativeTime";
 import { useTheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -61,6 +62,7 @@ export function EditProfileModal({
 }: Props) {
   const { colors } = useTheme();
   const t = useT();
+  const { language } = useLanguage();
   const styles = useMemo(() => createModalStyles(colors), [colors]);
 
   return (
@@ -110,7 +112,7 @@ export function EditProfileModal({
               ]}
             >
               {editDate
-                ? editDate.toLocaleDateString("lo-LA")
+                ? editDate.toLocaleDateString(dateLocale(language))
                 : t("field_dob_placeholder")}
             </Text>
             <Ionicons

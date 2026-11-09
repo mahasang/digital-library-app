@@ -1,6 +1,6 @@
 import { createCommentStyles } from "@/components/research/commentStyles";
 import { StarRating } from "@/components/research/StarRating";
-import { relativeTime } from "@/components/research/relativeTime";
+import { formatRelativeDays } from "@/lib/relativeTime";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useT } from "@/contexts/LanguageContext";
@@ -165,7 +165,7 @@ export function CommentsTab({
                     }}
                   >
                     <Text style={styles.commentTime}>
-                      {relativeTime(c.created_at)}
+                      {formatRelativeDays(c.created_at, t)}
                     </Text>
                     {isOwn && !isEditing && (
                       <>

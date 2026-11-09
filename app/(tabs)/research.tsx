@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { spacing, typography, radius, shadows } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/contexts/LanguageContext';
+import { formatRelativeDays } from '@/lib/relativeTime';
 import { getPublicResearch, ResearchItem } from '@/lib/research';
 import { setCache, getCache, CACHE_KEYS } from '@/lib/cache';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
@@ -29,17 +30,6 @@ const H_COVER_HEIGHT = Math.round(H_CARD_WIDTH * 1.4);
 const NUM_COLUMNS = 3;
 const CARD_WIDTH = (SCREEN_WIDTH - SIDE_PADDING * 2 - CARD_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 const COVER_HEIGHT = Math.round(CARD_WIDTH * 1.4);
-
-function relativeTime(dateStr: string | null): string {
-  if (!dateStr) return '';
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days <= 0) return 'ມື້ນີ້';
-  if (days < 30) return `${days} ວັນ`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months} ເດືອນ`;
-  return `${Math.floor(months / 12)} ປີ`;
-}
 
 // 3 หมวดหมู่โดดเด่น (slug, ชื่อภาษาลาว)
 const FEATURED_CATEGORIES = [
@@ -129,7 +119,7 @@ export default function ShelfScreen() {
             <Ionicons name="eye-outline" size={11} color={colors.text.muted} />
             <Text style={styles.hMeta}>{item.views}</Text>
             {item.published_at ? (
-              <Text style={[styles.hMeta, { marginLeft: 2 }]}>{relativeTime(item.published_at)}</Text>
+              <Text style={[styles.hMeta, { marginLeft: 2 }]}>{formatRelativeDays(item.published_at, t)}</Text>
             ) : null}
           </View>
         </View>

@@ -2,6 +2,7 @@ import { PressableScale } from "@/components/ui/PressableScale";
 import { StaggerItem } from "@/components/ui/StaggerItem";
 import { radius, shadows, spacing, typography } from "@/constants/theme";
 import { useT } from "@/contexts/LanguageContext";
+import { formatRelativeDays } from "@/lib/relativeTime";
 import { useTheme } from "@/hooks/useTheme";
 import type { ResearchItem } from "@/lib/research";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,17 +15,6 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 // (ย้ายมาจาก app/(tabs)/index.tsx ไม่เปลี่ยนโค้ด — สองส่วนเดิมซ้ำกัน จึงรวมเป็นตัวเดียว)
 const H_CARD_WIDTH = 140;
 const H_COVER_HEIGHT = 196; // ratio 1:1.4
-
-function relativeTime(dateStr: string | null): string {
-  if (!dateStr) return "";
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days <= 0) return "ມື້ນີ້";
-  if (days < 30) return `${days} ວັນ`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months} ເດືອນ`;
-  return `${Math.floor(months / 12)} ປີ`;
-}
 
 // แสดง rating เป็นตัวเลข เช่น "4.6 ★"
 function RatingBadge({ score, count }: { score: number; count: number }) {
@@ -135,7 +125,7 @@ export function ResearchCarousel({ title, items, total, ratings }: Props) {
                 <Text style={styles.hMeta}>{item.views}</Text>
                 {item.published_at ? (
                   <Text style={[styles.hMeta, { marginLeft: 2 }]}>
-                    {relativeTime(item.published_at)}
+                    {formatRelativeDays(item.published_at, t)}
                   </Text>
                 ) : null}
               </View>

@@ -17,6 +17,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/useTheme";
 import { useT } from "@/contexts/LanguageContext";
+import { dateLocale, formatTimeAgo } from "@/lib/relativeTime";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSession } from "@/hooks/useSession";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -42,18 +43,6 @@ type BlogComment = {
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "ເມື່ອກີ້";
-  if (mins < 60) return `${mins} ນາທີ`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs} ຊົ່ວໂມງ`;
-  const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days} ວັນ`;
-  return new Date(dateStr).toLocaleDateString("lo-LA");
-}
 
 // ── Screen ─────────────────────────────────────────────────────────────────
 
@@ -308,7 +297,7 @@ export default function BlogDetailScreen() {
           {post.published_at && (
             <Text style={styles.date}>
               {t("blog_published")}{" "}
-              {new Date(post.published_at).toLocaleDateString("lo-LA", {
+              {new Date(post.published_at).toLocaleDateString(dateLocale(language), {
                 year: "numeric",
                 month: "long",
                 day: "numeric",
@@ -412,7 +401,7 @@ export default function BlogDetailScreen() {
                     <View style={styles.commentHeader}>
                       <Text style={styles.commentName}>{c.author_name}</Text>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                        <Text style={styles.commentTime}>{timeAgo(c.created_at)}</Text>
+                        <Text style={styles.commentTime}>{formatTimeAgo(c.created_at, t, language)}</Text>
                         {isOwn && !isEditing && (
                           <>
                             <PressableScale accessibilityLabel={t('a11y_edit')}

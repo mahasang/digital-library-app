@@ -15,6 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/useTheme";
 import { useT } from "@/contexts/LanguageContext";
+import { dateLocale } from "@/lib/relativeTime";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { spacing, typography, radius, shadows } from "@/constants/theme";
@@ -75,7 +76,7 @@ export default function BlogListScreen() {
           )}
           <Text style={styles.cardDate}>
             {item.published_at
-              ? new Date(item.published_at).toLocaleDateString("lo-LA", {
+              ? new Date(item.published_at).toLocaleDateString(dateLocale(language), {
                   year: "numeric",
                   month: "short",
                   day: "numeric",

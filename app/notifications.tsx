@@ -11,6 +11,7 @@ import { spacing, typography, radius, shadows } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useSession } from '@/hooks/useSession';
 import { useT } from '@/contexts/LanguageContext';
+import { formatRelativeDays } from '@/lib/relativeTime';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { supabase } from '@/lib/supabase';
 
@@ -25,16 +26,6 @@ type Notification = {
   // route ของหน้า detail รับ slug ไม่ใช่ id — ต้อง embed research_items เพื่อได้ slug มาด้วย
   research_items: { slug: string } | null;
 };
-
-function relativeTime(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days <= 0) return 'ມື້ນີ້';
-  if (days < 30) return `${days} ວັນ`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months} ເດືອນ`;
-  return `${Math.floor(months / 12)} ປີ`;
-}
 
 // ต้องตรงกับ check constraint ของ notifications.type ในฐานข้อมูลจริง — 'info' | 'success' | 'warning'
 const TYPE_ICONS: Record<string, string> = {
@@ -112,7 +103,7 @@ export default function NotificationsScreen() {
         {item.message ? (
           <Text style={styles.cardMessage} numberOfLines={2}>{item.message}</Text>
         ) : null}
-        <Text style={styles.cardTime}>{relativeTime(item.created_at)}</Text>
+        <Text style={styles.cardTime}>{formatRelativeDays(item.created_at, t)}</Text>
       </View>
       {!item.read_at && <View style={styles.unreadDot} />}
     </PressableScale>

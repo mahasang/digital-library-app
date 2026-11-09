@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/contexts/LanguageContext';
+import { formatRelativeDays } from '@/lib/relativeTime';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { getPublicResearch, ResearchItem } from '@/lib/research';
 import { supabase } from '@/lib/supabase';
@@ -23,17 +24,6 @@ const SIDE_PADDING = 12;
 const CARD_WIDTH = (SCREEN_WIDTH - SIDE_PADDING * 2 - CARD_GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 const COVER_HEIGHT = Math.round(CARD_WIDTH * 1.4);
 const PAGE_SIZE = 20;
-
-function relativeTime(dateStr: string | null): string {
-  if (!dateStr) return '';
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days <= 0) return 'ມື້ນີ້';
-  if (days < 30) return `${days} ວັນ`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months} ເດືອນ`;
-  return `${Math.floor(months / 12)} ປີ`;
-}
 
 function StarRow({ score = 0, colors }: { score?: number; colors: ReturnType<typeof useTheme>['colors'] }) {
   return (
@@ -205,7 +195,7 @@ export default function SearchScreen() {
           <Ionicons name="eye-outline" size={11} color={colors.text.muted} />
           <Text style={styles.cardMeta}>{item.views}</Text>
           {item.published_at ? (
-            <Text style={[styles.cardMeta, { marginLeft: 2 }]}>{relativeTime(item.published_at)}</Text>
+            <Text style={[styles.cardMeta, { marginLeft: 2 }]}>{formatRelativeDays(item.published_at, t)}</Text>
           ) : null}
         </View>
       </View>
