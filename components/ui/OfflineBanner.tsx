@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { Text, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/contexts/LanguageContext';
 
 export function OfflineBanner({ isOnline }: { isOnline: boolean }) {
-  const { colors } = useTheme();
   const t = useT();
   const slideAnim = useRef(new Animated.Value(-50)).current;
 
@@ -15,7 +13,7 @@ export function OfflineBanner({ isOnline }: { isOnline: boolean }) {
       duration: 300,
       useNativeDriver: true,
     }).start();
-  }, [isOnline]);
+  }, [isOnline, slideAnim]);
 
   return (
     <Animated.View

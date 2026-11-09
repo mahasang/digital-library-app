@@ -122,9 +122,9 @@ export default function SearchScreen() {
   // yearFrom/yearTo เปลี่ยน (จากการแตะ chip ใน filter modal ก่อนกด "ນຳໃຊ້" ด้วยซ้ำ) ถ้าใส่ `load`
   // ไว้ effect นี้จะยิงซ้ำและล้าง search กลับเป็นค่าว่าง+หน้า 1 โดยไม่ได้ตั้งใจทุกครั้งที่แตะ chip
   // ปุ่ม ນຳໃຊ້/ລ້າງຕົວກອງ ส่งค่า filter ครบทุกตัวแบบ explicit อยู่แล้ว ไม่ได้พึ่ง default param ของ load ตรงนี้
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     load('', categoryParam ?? null, 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoryParam]);
 
   useEffect(() => {

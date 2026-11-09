@@ -35,13 +35,11 @@ export default function BlogTabScreen() {
 
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isFromCache, setIsFromCache] = useState(false);
 
   useEffect(() => {
     if (isOnline) {
       getPublishedBlogPosts(20).then((data) => {
         setPosts(data);
-        setIsFromCache(false);
         setLoading(false);
         if (data.length > 0) {
           setCache(CACHE_KEYS.BLOG_LIST, data);
@@ -51,7 +49,6 @@ export default function BlogTabScreen() {
       getCache<BlogPost[]>(CACHE_KEYS.BLOG_LIST).then((cached) => {
         if (cached) {
           setPosts(cached);
-          setIsFromCache(true);
         }
         setLoading(false);
       });
