@@ -1,7 +1,10 @@
+import { AboutSection } from "@/components/account/AboutSection";
+import { AppearanceRows } from "@/components/account/AppearanceRows";
+import { createMenuStyles } from "@/components/account/menuStyles";
 import { Button } from "@/components/ui/Button";
 import { FadeInView } from "@/components/ui/FadeInView";
 import { radius, shadows, spacing, typography } from "@/constants/theme";
-import { AppLanguage, useLanguage, useT } from "@/contexts/LanguageContext";
+import { useT } from "@/contexts/LanguageContext";
 import { useSession } from "@/hooks/useSession";
 import { useTheme } from "@/hooks/useTheme";
 import { signOut } from "@/lib/auth";
@@ -21,7 +24,6 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
-  Linking,
   Modal,
   Platform,
   TextInput as RNTextInput,
@@ -56,8 +58,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export default function AccountScreen() {
-  const { colors, isDark, mode, setTheme } = useTheme();
-  const { language, setLanguage } = useLanguage();
+  const { colors, isDark } = useTheme();
   const t = useT();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const session = useSession();
@@ -143,179 +144,11 @@ export default function AccountScreen() {
 
           {/* Settings card สำหรับ guest */}
           <View style={styles.menuCard}>
-            {/* Theme toggle */}
-            <View style={styles.menuItem}>
-              <Ionicons name="moon-outline" size={20} color={colors.primary} />
-              <Text style={styles.menuText}>{t("account_theme")}</Text>
-              <View style={styles.themeButtons}>
-                {(["light", "system", "dark"] as const).map((m) => (
-                  <PressableScale
-                    key={m}
-                    onPress={() => setTheme(m)}
-                    style={[
-                      styles.themeBtn,
-                      mode === m && { backgroundColor: colors.primary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.themeBtnText,
-                        mode === m && { color: "#fff" },
-                      ]}
-                    >
-                      {m === "light" ? "☀️" : m === "dark" ? "🌙" : "⚙️"}
-                    </Text>
-                  </PressableScale>
-                ))}
-              </View>
-            </View>
-            <View style={styles.divider} />
-            {/* Language switcher */}
-            <View style={styles.menuItem}>
-              <Ionicons
-                name="language-outline"
-                size={20}
-                color={colors.primary}
-              />
-              <Text style={styles.menuText}>{t("account_language")}</Text>
-              <View style={styles.themeButtons}>
-                {(["lo", "th", "en", "vi"] as AppLanguage[]).map((lang) => (
-                  <PressableScale
-                    key={lang}
-                    onPress={() => setLanguage(lang)}
-                    style={[
-                      styles.langBtn,
-                      language === lang && {
-                        backgroundColor: colors.primary,
-                        borderColor: colors.primary,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.langBtnText,
-                        language === lang && { color: "#fff" },
-                      ]}
-                    >
-                      {lang === "lo"
-                        ? "ລາວ"
-                        : lang === "th"
-                          ? "ไทย"
-                          : lang === "en"
-                            ? "EN"
-                            : "VI"}
-                    </Text>
-                  </PressableScale>
-                ))}
-              </View>
-            </View>
+            <AppearanceRows />
           </View>
 
           {/* ── About section ── */}
-          <View style={styles.menuCard}>
-            {/* Privacy Policy */}
-            <PressableScale
-              style={styles.menuItem}
-              onPress={() =>
-                Linking.openURL(
-                  "https://digital-library-sls.vercel.app/lo/privacy",
-                )
-              }
-            >
-              <Ionicons
-                name="shield-checkmark-outline"
-                size={20}
-                color={colors.primary}
-              />
-              <Text style={styles.menuText}>{t("settings_privacy")}</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.text.muted}
-              />
-            </PressableScale>
-
-            <View style={styles.divider} />
-
-            {/* Terms of Service */}
-            <PressableScale
-              style={styles.menuItem}
-              onPress={() =>
-                Linking.openURL(
-                  "https://digital-library-sls.vercel.app/lo/terms",
-                )
-              }
-            >
-              <Ionicons
-                name="document-text-outline"
-                size={20}
-                color={colors.primary}
-              />
-              <Text style={styles.menuText}>{t("settings_terms")}</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.text.muted}
-              />
-            </PressableScale>
-
-            <View style={styles.divider} />
-
-            {/* Rate the app */}
-            <PressableScale
-              style={styles.menuItem}
-              onPress={() =>
-                Linking.openURL(
-                  "market://details?id=la.org.digitallibrary.mobile",
-                ).catch(() =>
-                  Linking.openURL(
-                    "https://play.google.com/store/apps/details?id=la.org.digitallibrary.mobile",
-                  ),
-                )
-              }
-            >
-              <Ionicons name="star-outline" size={20} color={colors.primary} />
-              <Text style={styles.menuText}>{t("settings_rate")}</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.text.muted}
-              />
-            </PressableScale>
-
-            <View style={styles.divider} />
-
-            {/* Report bug */}
-            <PressableScale
-              style={styles.menuItem}
-              onPress={() =>
-                Linking.openURL(
-                  "mailto:info@digitallibrary.la?subject=Bug Report",
-                )
-              }
-            >
-              <Ionicons name="bug-outline" size={20} color={colors.primary} />
-              <Text style={styles.menuText}>{t("settings_bug")}</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.text.muted}
-              />
-            </PressableScale>
-
-            <View style={styles.divider} />
-
-            {/* App version */}
-            <View style={styles.menuItem}>
-              <Ionicons
-                name="information-circle-outline"
-                size={20}
-                color={colors.primary}
-              />
-              <Text style={styles.menuText}>{t("settings_version")}</Text>
-              <Text style={styles.menuVersion}>1.0.0</Text>
-            </View>
-          </View>
+          <AboutSection />
         </ScrollView>
       </View>
     );
@@ -618,70 +451,7 @@ export default function AccountScreen() {
               />
             </PressableScale>
             <View style={styles.divider} />
-            <View style={styles.menuItem}>
-              <Ionicons name="moon-outline" size={20} color={colors.primary} />
-              <Text style={styles.menuText}>{t("account_theme")}</Text>
-              <View style={styles.themeButtons}>
-                {(["light", "system", "dark"] as const).map((m) => (
-                  <PressableScale
-                    key={m}
-                    onPress={() => setTheme(m)}
-                    style={[
-                      styles.themeBtn,
-                      mode === m && { backgroundColor: colors.primary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.themeBtnText,
-                        mode === m && { color: "#fff" },
-                      ]}
-                    >
-                      {m === "light" ? "☀️" : m === "dark" ? "🌙" : "⚙️"}
-                    </Text>
-                  </PressableScale>
-                ))}
-              </View>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.menuItem}>
-              <Ionicons
-                name="language-outline"
-                size={20}
-                color={colors.primary}
-              />
-              <Text style={styles.menuText}>{t("account_language")}</Text>
-              <View style={styles.themeButtons}>
-                {(["lo", "th", "en", "vi"] as AppLanguage[]).map((lang) => (
-                  <PressableScale
-                    key={lang}
-                    onPress={() => setLanguage(lang)}
-                    style={[
-                      styles.langBtn,
-                      language === lang && {
-                        backgroundColor: colors.primary,
-                        borderColor: colors.primary,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.langBtnText,
-                        language === lang && { color: "#fff" },
-                      ]}
-                    >
-                      {lang === "lo"
-                        ? "ລາວ"
-                        : lang === "th"
-                          ? "ไทย"
-                          : lang === "en"
-                            ? "EN"
-                            : "VI"}
-                    </Text>
-                  </PressableScale>
-                ))}
-              </View>
-            </View>
+            <AppearanceRows />
 
             {/* Notification settings */}
             {notifPrefs && (
@@ -750,110 +520,7 @@ export default function AccountScreen() {
           </View>
 
           {/* ── About section ── */}
-          <View style={styles.menuCard}>
-            {/* Privacy Policy */}
-            <PressableScale
-              style={styles.menuItem}
-              onPress={() =>
-                Linking.openURL(
-                  "https://digital-library-sls.vercel.app/lo/privacy",
-                )
-              }
-            >
-              <Ionicons
-                name="shield-checkmark-outline"
-                size={20}
-                color={colors.primary}
-              />
-              <Text style={styles.menuText}>{t("settings_privacy")}</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.text.muted}
-              />
-            </PressableScale>
-
-            <View style={styles.divider} />
-
-            {/* Terms of Service */}
-            <PressableScale
-              style={styles.menuItem}
-              onPress={() =>
-                Linking.openURL(
-                  "https://digital-library-sls.vercel.app/lo/terms",
-                )
-              }
-            >
-              <Ionicons
-                name="document-text-outline"
-                size={20}
-                color={colors.primary}
-              />
-              <Text style={styles.menuText}>{t("settings_terms")}</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.text.muted}
-              />
-            </PressableScale>
-
-            <View style={styles.divider} />
-
-            {/* Rate the app */}
-            <PressableScale
-              style={styles.menuItem}
-              onPress={() =>
-                Linking.openURL(
-                  "market://details?id=la.org.digitallibrary.mobile",
-                ).catch(() =>
-                  Linking.openURL(
-                    "https://play.google.com/store/apps/details?id=la.org.digitallibrary.mobile",
-                  ),
-                )
-              }
-            >
-              <Ionicons name="star-outline" size={20} color={colors.primary} />
-              <Text style={styles.menuText}>{t("settings_rate")}</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.text.muted}
-              />
-            </PressableScale>
-
-            <View style={styles.divider} />
-
-            {/* Report bug */}
-            <PressableScale
-              style={styles.menuItem}
-              onPress={() =>
-                Linking.openURL(
-                  "mailto:info@digitallibrary.la?subject=Bug Report",
-                )
-              }
-            >
-              <Ionicons name="bug-outline" size={20} color={colors.primary} />
-              <Text style={styles.menuText}>{t("settings_bug")}</Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.text.muted}
-              />
-            </PressableScale>
-
-            <View style={styles.divider} />
-
-            {/* App version */}
-            <View style={styles.menuItem}>
-              <Ionicons
-                name="information-circle-outline"
-                size={20}
-                color={colors.primary}
-              />
-              <Text style={styles.menuText}>{t("settings_version")}</Text>
-              <Text style={styles.menuVersion}>1.0.0</Text>
-            </View>
-
+          <AboutSection>
             <View style={styles.divider} />
             <PressableScale
               style={styles.menuItem}
@@ -864,7 +531,7 @@ export default function AccountScreen() {
                 {t("account_delete")}
               </Text>
             </PressableScale>
-          </View>
+          </AboutSection>
 
           <Button
             title={t("account_logout")}
@@ -1050,6 +717,7 @@ export default function AccountScreen() {
 
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
+    ...createMenuStyles(colors),
     container: { flex: 1, backgroundColor: colors.background },
     header: {
       flexDirection: "row",
@@ -1137,58 +805,6 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       borderColor: colors.border,
     },
     infoText: { ...typography.body, color: colors.text.secondary, flex: 1 },
-    menuCard: {
-      backgroundColor: colors.surface,
-      borderRadius: radius.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      overflow: "hidden",
-      ...shadows.sm,
-    },
-    menuItem: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.md,
-      padding: spacing.md,
-    },
-    menuText: { ...typography.body, color: colors.text.primary, flex: 1 },
-    menuVersion: {
-      ...typography.caption,
-      color: colors.text.muted,
-      marginLeft: "auto" as any,
-    },
-    divider: {
-      height: 1,
-      backgroundColor: colors.border,
-      marginHorizontal: spacing.md,
-    },
-    themeButtons: { flexDirection: "row", gap: 6 },
-    themeBtn: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.background,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    themeBtnText: { fontSize: 16 },
-    langBtn: {
-      paddingHorizontal: spacing.sm,
-      paddingVertical: 6,
-      borderRadius: radius.sm,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.background,
-      minWidth: 36,
-      alignItems: "center",
-    },
-    langBtnText: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: colors.text.secondary,
-    },
     logoutBtn: { borderColor: colors.error },
     loginCard: {
       backgroundColor: colors.surface,
