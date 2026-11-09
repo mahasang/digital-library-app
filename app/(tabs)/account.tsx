@@ -1,4 +1,6 @@
 import { AboutSection } from "@/components/account/AboutSection";
+import { ChangePasswordModal } from "@/components/account/ChangePasswordModal";
+import { EditProfileModal } from "@/components/account/EditProfileModal";
 import { AppearanceRows } from "@/components/account/AppearanceRows";
 import { createMenuStyles } from "@/components/account/menuStyles";
 import { Button } from "@/components/ui/Button";
@@ -17,16 +19,12 @@ import {
 import { getMyProfile, uploadAvatar, UserProfile } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
-  Modal,
-  Platform,
-  TextInput as RNTextInput,
   ScrollView,
   StyleSheet,
   Switch,
@@ -533,173 +531,38 @@ export default function AccountScreen() {
       </ScrollView>
 
       {/* Edit Profile Modal */}
-      <Modal visible={editVisible} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{t("account_edit")}</Text>
-              <PressableScale accessibilityLabel={t('a11y_close')} onPress={() => setEditVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.text.primary} />
-              </PressableScale>
-            </View>
-            <Text style={styles.modalLabel}>{t("field_fullname")}</Text>
-            <RNTextInput
-              style={styles.modalInput}
-              value={editName}
-              onChangeText={setEditName}
-              placeholder={t("field_fullname")}
-              placeholderTextColor={colors.text.muted}
-            />
-            <Text style={styles.modalLabel}>{t("field_org")}</Text>
-            <RNTextInput
-              style={styles.modalInput}
-              value={editOrg}
-              onChangeText={setEditOrg}
-              placeholder={t("field_org")}
-              placeholderTextColor={colors.text.muted}
-            />
-            <Text style={styles.modalLabel}>{t("field_phone")}</Text>
-            <RNTextInput
-              style={styles.modalInput}
-              value={editPhone}
-              onChangeText={setEditPhone}
-              placeholder={t("field_phone_placeholder")}
-              placeholderTextColor={colors.text.muted}
-              keyboardType="phone-pad"
-            />
-            <Text style={styles.modalLabel}>{t("field_dob")}</Text>
-            <PressableScale
-              style={styles.datePickerBtn}
-              onPress={() => setShowDatePicker(true)}
-            >
-              <Text
-                style={[
-                  styles.datePickerText,
-                  !editDate && { color: colors.text.muted },
-                ]}
-              >
-                {editDate
-                  ? editDate.toLocaleDateString("lo-LA")
-                  : t("field_dob_placeholder")}
-              </Text>
-              <Ionicons
-                name="calendar-outline"
-                size={18}
-                color={colors.primary}
-              />
-            </PressableScale>
-
-            {/* Android — calendar grid แสดงทันที */}
-            {showDatePicker && Platform.OS === 'android' && (
-              <DateTimePicker
-                value={editDate ?? new Date(2000, 0, 1)}
-                mode="date"
-                display="calendar"
-                maximumDate={new Date()}
-                onChange={(event, date) => {
-                  setShowDatePicker(false);
-                  if (event.type === 'set' && date) setEditDate(date);
-                }}
-              />
-            )}
-
-            {/* iOS — spinner ห่อใน Modal พร้อมปุ่ม Done */}
-            {Platform.OS === 'ios' && (
-              <Modal
-                visible={showDatePicker}
-                transparent
-                animationType="slide"
-                onRequestClose={() => setShowDatePicker(false)}
-              >
-                <View style={styles.iosPickerOverlay}>
-                  <View style={styles.iosPickerContainer}>
-                    <View style={styles.iosPickerHeader}>
-                      <PressableScale onPress={() => setShowDatePicker(false)}>
-                        <Text style={styles.iosPickerCancel}>{t('common_cancel')}</Text>
-                      </PressableScale>
-                      <PressableScale onPress={() => setShowDatePicker(false)}>
-                        <Text style={styles.iosPickerDone}>{t('common_ok')}</Text>
-                      </PressableScale>
-                    </View>
-                    <DateTimePicker
-                      value={editDate ?? new Date(2000, 0, 1)}
-                      mode="date"
-                      display="spinner"
-                      maximumDate={new Date()}
-                      onChange={(_, date) => {
-                        if (date) setEditDate(date);
-                      }}
-                    />
-                  </View>
-                </View>
-              </Modal>
-            )}
-            <Text style={styles.modalLabel}>{t("field_address")}</Text>
-            <RNTextInput
-              style={[styles.modalInput, styles.modalTextArea]}
-              value={editAddress}
-              onChangeText={setEditAddress}
-              placeholder={t("field_address")}
-              placeholderTextColor={colors.text.muted}
-              multiline
-              numberOfLines={3}
-            />
-            <Button
-              title={t("account_save")}
-              onPress={saveProfile}
-              loading={editLoading}
-              style={{ marginTop: spacing.md }}
-            />
-          </View>
-        </View>
-      </Modal>
+      <EditProfileModal
+        editVisible={editVisible}
+        setEditVisible={setEditVisible}
+        editName={editName}
+        setEditName={setEditName}
+        editOrg={editOrg}
+        setEditOrg={setEditOrg}
+        editPhone={editPhone}
+        setEditPhone={setEditPhone}
+        editDate={editDate}
+        setEditDate={setEditDate}
+        showDatePicker={showDatePicker}
+        setShowDatePicker={setShowDatePicker}
+        editAddress={editAddress}
+        setEditAddress={setEditAddress}
+        editLoading={editLoading}
+        saveProfile={saveProfile}
+      />
 
       {/* Change Password Modal */}
-      <Modal visible={pwVisible} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{t("account_change_pw")}</Text>
-              <PressableScale accessibilityLabel={t('a11y_close')} onPress={() => setPwVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.text.primary} />
-              </PressableScale>
-            </View>
-            <Text style={styles.modalLabel}>{t("pw_current")}</Text>
-            <RNTextInput
-              style={styles.modalInput}
-              value={pwCurrent}
-              onChangeText={setPwCurrent}
-              placeholder={t("pw_current")}
-              placeholderTextColor={colors.text.muted}
-              secureTextEntry
-            />
-            <Text style={styles.modalLabel}>{t("pw_new")}</Text>
-            <RNTextInput
-              style={styles.modalInput}
-              value={pwNew}
-              onChangeText={setPwNew}
-              placeholder={t("pw_min8")}
-              placeholderTextColor={colors.text.muted}
-              secureTextEntry
-            />
-            <Text style={styles.modalLabel}>{t("pw_confirm")}</Text>
-            <RNTextInput
-              style={styles.modalInput}
-              value={pwConfirm}
-              onChangeText={setPwConfirm}
-              placeholder={t("pw_confirm_label")}
-              placeholderTextColor={colors.text.muted}
-              secureTextEntry
-            />
-            <Button
-              title={t("account_change_pw")}
-              onPress={changePassword}
-              loading={pwLoading}
-              style={{ marginTop: spacing.md }}
-            />
-          </View>
-        </View>
-      </Modal>
+      <ChangePasswordModal
+        pwVisible={pwVisible}
+        setPwVisible={setPwVisible}
+        pwCurrent={pwCurrent}
+        setPwCurrent={setPwCurrent}
+        pwNew={pwNew}
+        setPwNew={setPwNew}
+        pwConfirm={pwConfirm}
+        setPwConfirm={setPwConfirm}
+        pwLoading={pwLoading}
+        changePassword={changePassword}
+      />
     </View>
   );
 }
@@ -831,90 +694,6 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       top: spacing.md,
       right: spacing.md,
       padding: spacing.xs,
-    },
-    modalOverlay: {
-      flex: 1,
-      backgroundColor: "rgba(0,0,0,0.5)",
-      justifyContent: "flex-end",
-    },
-    modalCard: {
-      backgroundColor: colors.surface,
-      borderTopLeftRadius: radius.xl,
-      borderTopRightRadius: radius.xl,
-      padding: spacing.lg,
-      gap: spacing.xs,
-      paddingBottom: spacing.xxl,
-    },
-    modalHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: spacing.md,
-    },
-    modalTitle: { ...typography.h3, color: colors.text.primary },
-    modalLabel: {
-      ...typography.label,
-      color: colors.text.primary,
-      marginTop: spacing.sm,
-    },
-    modalInput: {
-      borderWidth: 1.5,
-      borderColor: colors.border,
-      borderRadius: radius.md,
-      paddingHorizontal: spacing.md,
-      height: 52,
-      ...typography.body,
-      color: colors.text.primary,
-      backgroundColor: colors.background,
-    },
-    modalTextArea: {
-      height: 80,
-      paddingTop: spacing.sm,
-      textAlignVertical: "top",
-    },
-    datePickerBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      borderWidth: 1.5,
-      borderColor: colors.border,
-      borderRadius: radius.md,
-      paddingHorizontal: spacing.md,
-      height: 52,
-      backgroundColor: colors.background,
-    },
-    datePickerText: {
-      ...typography.body,
-      color: colors.text.primary,
-    },
-    iosPickerOverlay: {
-      flex: 1,
-      justifyContent: 'flex-end',
-      backgroundColor: 'rgba(0,0,0,0.4)',
-    },
-    iosPickerContainer: {
-      backgroundColor: colors.background,
-      borderTopLeftRadius: radius.lg,
-      borderTopRightRadius: radius.lg,
-      paddingBottom: spacing.xl,
-    },
-    iosPickerHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: spacing.lg,
-      paddingVertical: spacing.md,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-    },
-    iosPickerCancel: {
-      ...typography.body,
-      color: colors.text.muted,
-    },
-    iosPickerDone: {
-      ...typography.body,
-      color: colors.primary,
-      fontWeight: '600',
     },
   });
 }
