@@ -32,6 +32,8 @@ import {
   View,
 } from "react-native";
 import { PressableScale } from "@/components/ui/PressableScale";
+import { PopView } from "@/components/ui/PopView";
+import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const COVER_W = 120;
@@ -80,6 +82,7 @@ function StarRating({
           key={i}
           onPress={() => !readonly && onRate?.(i)}
           disabled={readonly}
+          haptic={!readonly}
           scaleTo={readonly ? 1 : 0.9}
           hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
         >
@@ -120,6 +123,7 @@ export default function ResearchDetailScreen() {
   const [item, setItem] = useState<ResearchItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [heartPop, setHeartPop] = useState(0);
   const [favCount, setFavCount] = useState(0);
   const [related, setRelated] = useState<ResearchItem[]>([]);
   const [avgRating, setAvgRating] = useState(0);
@@ -242,6 +246,12 @@ export default function ResearchDetailScreen() {
     if (!item) return;
     const nowFav = await toggleFavorite(item.id);
     setIsFavorite(nowFav);
+    if (nowFav) {
+      setHeartPop((n) => n + 1);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    } else {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
     setFavCount((prev) => (nowFav ? prev + 1 : Math.max(0, prev - 1)));
   }
 
@@ -415,12 +425,19 @@ export default function ResearchDetailScreen() {
             color={colors.text.primary}
           />
         </PressableScale>
-        <PressableScale onPress={handleFavorite} style={styles.headerBtn}>
-          <Ionicons
-            name={isFavorite ? "heart" : "heart-outline"}
-            size={22}
-            color={isFavorite ? "#f87171" : colors.text.primary}
-          />
+        <PressableScale
+          accessibilityLabel={t("tab_favorites")}
+          accessibilityState={{ selected: isFavorite }}
+          onPress={handleFavorite}
+          style={styles.headerBtn}
+        >
+          <PopView trigger={heartPop}>
+            <Ionicons
+              name={isFavorite ? "heart" : "heart-outline"}
+              size={22}
+              color={isFavorite ? "#f87171" : colors.text.primary}
+            />
+          </PopView>
           {favCount > 0 && <Text style={styles.favCount}>{favCount}</Text>}
         </PressableScale>
       </View>

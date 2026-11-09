@@ -5,6 +5,7 @@ import {
   Animated, PanResponder, SectionList,
 } from 'react-native';
 import { PressableScale } from '@/components/ui/PressableScale';
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -69,6 +70,7 @@ function SwipeableHistoryCard({
   function openCard() {
     isOpen.current = true;
     setOpen(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     Animated.timing(translateX, { toValue: -90, duration: 150, useNativeDriver: true }).start();
   }
 
