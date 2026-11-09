@@ -13,6 +13,7 @@ import { spacing, typography, radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage, useT } from '@/contexts/LanguageContext';
 import { dateLocale } from '@/lib/relativeTime';
+import { useCollapseRemove } from '@/hooks/useCollapseRemove';
 import { ResearchRowCard } from '@/components/ui/ResearchRowCard';
 import { AppLanguage, TranslationKey } from '@/constants/translations';
 import { getReadingHistory, ReadingHistoryItem, clearAllHistory, removeHistoryItem } from '@/lib/profile';
@@ -61,6 +62,8 @@ function SwipeableHistoryCard({
   // สถานะเปิด/ปิด: ref ให้ PanResponder อ่านค่าล่าสุด, state ใช้แสดงแผ่นโปร่งใสทับการ์ดตอนเปิด
   const isOpen = useRef(false);
   const [open, setOpen] = useState(false);
+  // ตอนลบ: หลังการ์ดเลื่อนออกแล้ว ให้ความสูงหดเหลือ 0 + จางหาย (ดู hooks/useCollapseRemove)
+  const { collapseThenRemove, wrapperProps } = useCollapseRemove(onRemove);
 
   function closeCard() {
     isOpen.current = false;
@@ -108,37 +111,39 @@ function SwipeableHistoryCard({
       { text: t('common_cancel'), style: 'cancel', onPress: closeCard },
       {
         text: t('common_delete'), style: 'destructive', onPress: () => {
-          Animated.timing(translateX, { toValue: -400, duration: 250, useNativeDriver: true }).start(() => onRemove());
+          Animated.timing(translateX, { toValue: -400, duration: 250, useNativeDriver: true }).start(() => collapseThenRemove());
         },
       },
     ]);
   }
 
   return (
-    <View style={{ position: 'relative', marginBottom: spacing.sm }}>
-      <View style={styles.swipeBg}>
-        <PressableScale onPress={handleRemove} style={styles.swipeAction}>
-          <Ionicons name="trash-outline" size={22} color="#fff" />
-          <Text style={styles.swipeText}>{t('common_delete')}</Text>
-        </PressableScale>
+    <Animated.View {...wrapperProps}>
+      <View style={{ position: 'relative', marginBottom: spacing.sm }}>
+        <View style={styles.swipeBg}>
+          <PressableScale onPress={handleRemove} style={styles.swipeAction}>
+            <Ionicons name="trash-outline" size={22} color="#fff" />
+            <Text style={styles.swipeText}>{t('common_delete')}</Text>
+          </PressableScale>
+        </View>
+        <Animated.View
+          style={{ transform: [{ translateX }] }}
+          {...panResponder.panHandlers}
+        >
+          <ResearchRowCard item={item} onPress={onPress} />
+          {/* การ์ดเปิดอยู่ → แผ่นโปร่งใสทับการ์ด แตะเพื่อปิด (ไม่ให้ไปเปิดรายละเอียด) */}
+          {open && (
+            <View
+              style={StyleSheet.absoluteFill}
+              {...closePan.panHandlers}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={t('common_cancel')}
+            />
+          )}
+        </Animated.View>
       </View>
-      <Animated.View
-        style={{ transform: [{ translateX }] }}
-        {...panResponder.panHandlers}
-      >
-        <ResearchRowCard item={item} onPress={onPress} />
-        {/* การ์ดเปิดอยู่ → แผ่นโปร่งใสทับการ์ด แตะเพื่อปิด (ไม่ให้ไปเปิดรายละเอียด) */}
-        {open && (
-          <View
-            style={StyleSheet.absoluteFill}
-            {...closePan.panHandlers}
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={t('common_cancel')}
-          />
-        )}
-      </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 

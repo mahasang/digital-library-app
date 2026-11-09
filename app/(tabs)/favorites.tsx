@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { PressableScale } from '@/components/ui/PressableScale';
 import * as Haptics from 'expo-haptics';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useCollapseRemove } from '@/hooks/useCollapseRemove';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -42,12 +42,8 @@ function SwipeableCard({
   // สถานะเปิด/ปิด: ref ให้ PanResponder อ่านค่าล่าสุด, state ใช้แสดงแผ่นโปร่งใสทับการ์ดตอนเปิด
   const isOpen = useRef(false);
   const [open, setOpen] = useState(false);
-  // ตอนลบ: หลังการ์ดเลื่อนออกแล้ว ให้ความสูงหดเหลือ 0 + จางหาย เพื่อให้การ์ดล่างค่อยๆ เลื่อนขึ้น (ไม่กระโดด)
-  const reduceMotion = useReducedMotion();
-  const measuredH = useRef(0);
-  const collapseH = useRef(new Animated.Value(0)).current;
-  const fade = useRef(new Animated.Value(1)).current;
-  const [collapsing, setCollapsing] = useState(false);
+  // ตอนลบ: หลังการ์ดเลื่อนออกแล้ว ให้ความสูงหดเหลือ 0 + จางหาย (ดู hooks/useCollapseRemove)
+  const { collapseThenRemove, wrapperProps } = useCollapseRemove(onRemove);
 
   function closeCard() {
     isOpen.current = false;
@@ -92,19 +88,6 @@ function SwipeableCard({
     })
   ).current;
 
-  function collapseThenRemove() {
-    if (reduceMotion || measuredH.current <= 0) {
-      onRemove();
-      return;
-    }
-    collapseH.setValue(measuredH.current);
-    setCollapsing(true);
-    Animated.parallel([
-      Animated.timing(collapseH, { toValue: 0, duration: 200, useNativeDriver: false }),
-      Animated.timing(fade, { toValue: 0, duration: 200, useNativeDriver: false }),
-    ]).start(() => onRemove());
-  }
-
   function handleRemove() {
     Alert.alert(t('fav_remove'), t('fav_remove_q'), [
       { text: t('common_cancel'), style: 'cancel', onPress: closeCard },
@@ -117,12 +100,7 @@ function SwipeableCard({
   }
 
   return (
-    <Animated.View
-      onLayout={(e) => {
-        if (!collapsing) measuredH.current = e.nativeEvent.layout.height;
-      }}
-      style={collapsing ? { height: collapseH, opacity: fade, overflow: 'hidden' } : undefined}
-    >
+    <Animated.View {...wrapperProps}>
       <View style={{ position: 'relative', marginBottom: spacing.sm }}>
         {/* พื้นหลังแดง */}
         <View style={styles.swipeBg}>
