@@ -108,22 +108,87 @@ export async function getResearchBySlug(slug: string) {
   return data as unknown as ResearchItem;
 }
 
-export async function getResearchPdfUrl(slug: string): Promise<string | null> {
-  const { data, error } = await supabase
-    .from('research_items')
-    .select('pdf_file, access_level')
-    .eq('slug', slug)
-    .single();
+// ที่อยู่เว็บที่ให้บริการ endpoint ขอลิงก์ PDF (ไม่ใช่ความลับ) — ตั้งค่าทับได้ด้วย
+// EXPO_PUBLIC_WEB_URL เช่นตอนทดสอบกับเว็บที่รันในเครื่อง
+const WEB_BASE_URL = (
+  process.env.EXPO_PUBLIC_WEB_URL || 'https://digital-library-sls.vercel.app'
+).replace(/\/+$/, '');
 
-  if (error || !data?.pdf_file) return null;
+const PDF_URL_TIMEOUT_MS = 15000;
 
-  const { data: signedUrl, error: signError } = await supabase
-    .storage
-    .from('research-documents')
-    .createSignedUrl(data.pdf_file, 3600);
+export type PdfUrlErrorCode =
+  | 'unauthorized'
+  | 'read_not_allowed'
+  | 'not_found'
+  | 'scan_pending'
+  | 'rate_limited'
+  | 'unavailable'
+  | 'network';
 
-  if (signError) return null;
-  return signedUrl.signedUrl;
+export type PdfUrlResult =
+  | { ok: true; url: string }
+  | { ok: false; code: PdfUrlErrorCode };
+
+const KNOWN_PDF_ERRORS: readonly PdfUrlErrorCode[] = [
+  'unauthorized',
+  'read_not_allowed',
+  'not_found',
+  'scan_pending',
+  'rate_limited',
+  'unavailable',
+];
+
+function pdfErrorCodeFrom(status: number, bodyError: unknown): PdfUrlErrorCode {
+  if (
+    typeof bodyError === 'string' &&
+    (KNOWN_PDF_ERRORS as readonly string[]).includes(bodyError)
+  ) {
+    return bodyError as PdfUrlErrorCode;
+  }
+  // ไม่มี code ที่รู้จัก (เช่น เว็บยังไม่ได้ deploy endpoint นี้ หรือโดน proxy ตอบ)
+  // ไม่เดาว่าเป็น not_found/ไม่มีสิทธิ์ — บอกผู้ใช้ว่าบริการใช้งานไม่ได้ชั่วคราว
+  if (status === 401) return 'unauthorized';
+  if (status === 429) return 'rate_limited';
+  return 'unavailable';
+}
+
+/**
+ * ขอลิงก์อ่าน PDF จากเว็บ — เซิร์ฟเวอร์ตรวจสิทธิ์ (ระดับการเข้าถึง, สิทธิ์ที่
+ * อนุมัติรายบุคคล, สถานะสแกนไฟล์) แล้วสร้าง Signed URL อายุสั้นให้ แอปไม่ได้สร้าง
+ * ลิงก์เองจาก Storage อีกต่อไป (สมาชิกทั่วไปอ่านจาก Storage ตรงๆ ไม่ได้ตาม RLS)
+ */
+export async function getResearchPdfUrl(slug: string): Promise<PdfUrlResult> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.access_token) return { ok: false, code: 'unauthorized' };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PDF_URL_TIMEOUT_MS);
+  try {
+    const response = await fetch(
+      `${WEB_BASE_URL}/api/mobile/research/${encodeURIComponent(slug)}/read-url`,
+      {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+      }
+    );
+    const body: { url?: unknown; error?: unknown } | null = await response
+      .json()
+      .catch(() => null);
+
+    if (response.ok && typeof body?.url === 'string' && body.url) {
+      return { ok: true, url: body.url };
+    }
+    return { ok: false, code: pdfErrorCodeFrom(response.status, body?.error) };
+  } catch {
+    return { ok: false, code: 'network' };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function getResearchStats() {

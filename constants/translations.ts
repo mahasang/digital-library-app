@@ -909,6 +909,42 @@ export const translations = {
     en: "Cannot get the PDF URL.\nCheck your access or try again.",
     vi: "Không thể lấy URL của PDF.\nKiểm tra quyền truy cập hoặc thử lại.",
   },
+  pdf_err_login: {
+    lo: "ການເຂົ້າສູ່ລະບົບໝົດອາຍຸ ກະລຸນາເຂົ້າສູ່ລະບົບໃໝ່",
+    th: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
+    en: "Your session has expired. Please sign in again.",
+    vi: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  },
+  pdf_err_not_allowed: {
+    lo: "ງານຄົ້ນຄວ້ານີ້ບໍ່ອະນຸຍາດໃຫ້ອ່ານອອນລາຍ",
+    th: "งานวิจัยนี้ไม่อนุญาตให้อ่านออนไลน์",
+    en: "This research cannot be read online.",
+    vi: "Nghiên cứu này không cho phép đọc trực tuyến.",
+  },
+  pdf_err_scan: {
+    lo: "ໄຟລ໌ນີ້ຍັງບໍ່ຜ່ານການກວດສອບຄວາມປອດໄພ ກະລຸນາລອງໃໝ່ພາຍຫຼັງ",
+    th: "ไฟล์นี้ยังไม่ผ่านการตรวจสอบความปลอดภัย กรุณาลองใหม่ภายหลัง",
+    en: "This file has not passed the security check yet. Please try again later.",
+    vi: "Tệp này chưa qua kiểm tra bảo mật. Vui lòng thử lại sau.",
+  },
+  pdf_err_busy: {
+    lo: "ເປີດເລື້ອຍເກີນໄປ ກະລຸນາລໍຖ້າຈັກໜ້ອຍແລ້ວລອງໃໝ່",
+    th: "เปิดบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่",
+    en: "Too many requests. Please wait a moment and try again.",
+    vi: "Bạn mở quá nhanh. Vui lòng đợi một lát rồi thử lại.",
+  },
+  pdf_err_network: {
+    lo: "ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກວດສອບອິນເຕີເນັດແລ້ວລອງໃໝ່",
+    th: "เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่",
+    en: "Cannot connect. Check your internet and try again.",
+    vi: "Không thể kết nối. Kiểm tra internet rồi thử lại.",
+  },
+  pdf_login_required: {
+    lo: "ເຂົ້າສູ່ລະບົບເພື່ອອ່ານ PDF",
+    th: "เข้าสู่ระบบเพื่ออ่านไฟล์ PDF",
+    en: "Sign in to read the PDF",
+    vi: "Đăng nhập để đọc PDF",
+  },
   pdf_err_generic: {
     lo: "ເກີດຂໍ້ຜິດພາດ",
     th: "เกิดข้อผิดพลาด",

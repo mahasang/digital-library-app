@@ -609,7 +609,7 @@ export default function ResearchDetailScreen() {
             style={styles.pdfBtn}
             onPress={() => {
               if (!session) {
-                Alert.alert(t("common_error"), t("fav_login_text"), [
+                Alert.alert(t("common_error"), t("pdf_login_required"), [
                   {
                     text: t("common_ok"),
                     onPress: () => router.push("/(auth)/login" as any),

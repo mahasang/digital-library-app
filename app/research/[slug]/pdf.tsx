@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Dimensions,
+  Animated,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -17,7 +18,8 @@ import { spacing, typography, radius } from "@/constants/theme";
 import type { TranslationKey } from "@/constants/translations";
 import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
-import { getResearchPdfUrl } from "@/lib/research";
+import { usePageTransition } from "@/hooks/usePageTransition";
+import { getResearchPdfUrl, type PdfUrlErrorCode } from "@/lib/research";
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -27,6 +29,16 @@ type ViewerState =
   | { status: "loading-url" }
   | { status: "ready"; url: string }
   | { status: "error"; messageKey: TranslationKey; detail?: string };
+
+const PDF_ERROR_MESSAGE_KEYS: Record<PdfUrlErrorCode, TranslationKey> = {
+  unauthorized: "pdf_err_login",
+  read_not_allowed: "pdf_err_not_allowed",
+  not_found: "pdf_err_no_url",
+  scan_pending: "pdf_err_scan",
+  rate_limited: "pdf_err_busy",
+  unavailable: "pdf_err_no_url",
+  network: "pdf_err_network",
+};
 
 // ─────────────────────────────────────────────────────────
 // Component
@@ -47,6 +59,7 @@ export default function NativePdfScreen() {
   const [totalPages, setTotalPages] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const pdfRef = useRef<PdfRef>(null);
+  const { playTransition, transitionStyle } = usePageTransition();
 
   // ── โหลด Signed URL ──
   const loadPdf = useCallback(async () => {
@@ -56,16 +69,16 @@ export default function NativePdfScreen() {
     setTotalPages(0);
     setIsLoading(true);
 
-    const signedUrl = await getResearchPdfUrl(slug as string);
-    if (!signedUrl) {
+    const result = await getResearchPdfUrl(slug as string);
+    if (!result.ok) {
       setState({
         status: "error",
-        messageKey: "pdf_err_no_url",
+        messageKey: PDF_ERROR_MESSAGE_KEYS[result.code],
       });
       return;
     }
 
-    setState({ status: "ready", url: signedUrl });
+    setState({ status: "ready", url: result.url });
   }, [slug]);
 
   useEffect(() => {
@@ -76,12 +89,14 @@ export default function NativePdfScreen() {
   const goToPrev = useCallback(() => {
     if (currentPage <= 1) return;
     pdfRef.current?.setPage(currentPage - 1);
-  }, [currentPage]);
+    playTransition(-1);
+  }, [currentPage, playTransition]);
 
   const goToNext = useCallback(() => {
     if (currentPage >= totalPages) return;
     pdfRef.current?.setPage(currentPage + 1);
-  }, [currentPage, totalPages]);
+    playTransition(1);
+  }, [currentPage, totalPages, playTransition]);
 
   // ─────────────────────────────────────────────────────────
   // Render
@@ -154,42 +169,44 @@ export default function NativePdfScreen() {
             </View>
           )}
 
-          <Pdf
-            ref={pdfRef}
-            source={{
-              uri: state.url,
-              cache: false, // ห้าม cache Signed URL
-            }}
-            style={styles.pdf}
-            // ── Page tracking ──
-            onLoadComplete={(numberOfPages) => {
-              setTotalPages(numberOfPages);
-              setIsLoading(false);
-            }}
-            onPageChanged={(page) => {
-              setCurrentPage(page);
-            }}
-            onError={(error) => {
-              setIsLoading(false);
-              setState({
-                status: "error",
-                messageKey: "pdf_err_generic",
-                detail: String(error).substring(0, 100),
-              });
-            }}
-            onLoadProgress={() => {
-              // อาจแสดง progress ได้ในอนาคต
-            }}
-            // ── Layout ──
-            horizontal={true}        // swipe ซ้าย-ขวาพลิกหน้า
-            enablePaging={true}      // snap ทีละหน้า
-            fitPolicy={0}            // fit width
-            // ── UI ──
-            showsHorizontalScrollIndicator={false}
-            enableAntialiasing={true}
-            // ── Security ──
-            trustAllCerts={false}
-          />
+          <Animated.View style={transitionStyle}>
+            <Pdf
+              ref={pdfRef}
+              source={{
+                uri: state.url,
+                cache: false, // ห้าม cache Signed URL
+              }}
+              style={styles.pdf}
+              // ── Page tracking ──
+              onLoadComplete={(numberOfPages) => {
+                setTotalPages(numberOfPages);
+                setIsLoading(false);
+              }}
+              onPageChanged={(page) => {
+                setCurrentPage(page);
+              }}
+              onError={(error) => {
+                setIsLoading(false);
+                setState({
+                  status: "error",
+                  messageKey: "pdf_err_generic",
+                  detail: String(error).substring(0, 100),
+                });
+              }}
+              onLoadProgress={() => {
+                // อาจแสดง progress ได้ในอนาคต
+              }}
+              // ── Layout ──
+              horizontal={true}        // swipe ซ้าย-ขวาพลิกหน้า
+              enablePaging={true}      // snap ทีละหน้า
+              fitPolicy={0}            // fit width
+              // ── UI ──
+              showsHorizontalScrollIndicator={false}
+              enableAntialiasing={true}
+              // ── Security ──
+              trustAllCerts={false}
+            />
+          </Animated.View>
 
           {/* Controls bar */}
           {!isLoading && totalPages > 0 && (
