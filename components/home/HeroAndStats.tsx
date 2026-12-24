@@ -7,7 +7,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 // แบนเนอร์ต้อนรับ + การ์ดสถิติของหน้าแรก (ย้ายมาจาก app/(tabs)/index.tsx ไม่เปลี่ยนโค้ด)
 type Props = {
@@ -86,48 +87,47 @@ export function HeroAndStats({ stats }: Props) {
 function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
     hero: {
-      borderRadius: radius.xl,
+      borderRadius: radius.lg,
       paddingHorizontal: spacing.md,
-      paddingVertical: spacing.sm,
+      paddingVertical: spacing.md,
       overflow: "hidden",
       position: "relative",
     },
     heroContent: { gap: 4 },
-    heroTitle: { ...typography.h3, color: "#fff" },
-    heroSubtitle: { ...typography.caption, color: "rgba(255,255,255,0.95)" },
+    heroTitle: { ...typography.h3, color: "#FBF7EF" }, // แบนเนอร์เป็นเขียวเข้มทั้งสองโหมด
+    heroSubtitle: { ...typography.bodySmall, color: "#FBF7EF", opacity: 0.9 },
     heroBtn: {
       alignSelf: "flex-start",
-      backgroundColor: "rgba(255,255,255,0.2)",
-      borderRadius: radius.md,
-      paddingHorizontal: spacing.sm,
+      backgroundColor: colors.accent,
+      borderRadius: radius.sm,
+      paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
-      marginTop: spacing.xs,
+      marginTop: spacing.sm,
     },
-    heroBtnText: { fontSize: 12, fontWeight: "600", color: "#fff" },
+    heroBtnText: { ...typography.label, fontSize: 13, color: colors.onAccent },
     heroIcon: { position: "absolute", right: -8, top: -8, opacity: 0.12 },
 
     statsRow: { flexDirection: "row", gap: spacing.sm },
     statCard: {
       flex: 1,
       alignItems: "center",
-      gap: 4,
+      gap: 2,
       padding: spacing.sm,
-      backgroundColor: colors.primaryLight,
-      borderRadius: radius.lg,
-      borderWidth: 0,
+      borderRadius: radius.md,
     },
     statIconCircle: {
       width: 36,
       height: 36,
       borderRadius: 18,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.primaryLight,
       alignItems: "center",
       justifyContent: "center",
       marginBottom: 2,
     },
-    statValue: { ...typography.h3, color: colors.primary },
+    statValue: { ...typography.h2, color: colors.primary },
     statLabel: {
-      fontSize: 11,
+      fontSize: 12,
+      lineHeight: 19,
       color: colors.text.secondary,
       textAlign: "center",
     },

@@ -4,7 +4,8 @@ import { AppLanguage, useLanguage, useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 /**
  * แถวสลับธีม + ภาษา ใช้ทั้งตอนยังไม่ login และ login แล้ว
@@ -34,7 +35,7 @@ export function AppearanceRows() {
               <Text
                 style={[
                   styles.themeBtnText,
-                  mode === m && { color: "#fff" },
+                  mode === m && { color: colors.text.inverse },
                 ]}
               >
                 {m === "light" ? "☀️" : m === "dark" ? "🌙" : "⚙️"}
@@ -67,7 +68,7 @@ export function AppearanceRows() {
               <Text
                 style={[
                   styles.langBtnText,
-                  language === lang && { color: "#fff" },
+                  language === lang && { color: colors.text.inverse },
                 ]}
               >
                 {lang === "lo"

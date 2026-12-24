@@ -1,14 +1,7 @@
 // app/research/[slug]/pdf.tsx
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-  Dimensions,
-  Animated,
-} from "react-native";
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, Dimensions, Animated } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { useLocalSearchParams, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";

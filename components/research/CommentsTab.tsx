@@ -8,7 +8,8 @@ import type { useSession } from "@/hooks/useSession";
 import { useTheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
-import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, TextInput, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 export type Comment = {
   id: string;
@@ -129,9 +130,9 @@ export function CommentsTab({
           disabled={!commentText.trim() || !session || commentLoading}
         >
           {commentLoading ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color={colors.text.inverse} />
           ) : (
-            <Ionicons name="send" size={16} color="#fff" />
+            <Ionicons name="send" size={16} color={colors.text.inverse} />
           )}
         </PressableScale>
       </View>

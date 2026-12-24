@@ -8,13 +8,8 @@ import { useTheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import React, { useMemo } from "react";
-import {
-  Modal,
-  Platform,
-  TextInput as RNTextInput,
-  Text,
-  View,
-} from "react-native";
+import { Modal, Platform, TextInput as RNTextInput, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 type SetState<T> = React.Dispatch<React.SetStateAction<T>>;
 

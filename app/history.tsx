@@ -1,9 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet,
-  RefreshControl, Alert,
-  Animated, PanResponder, SectionList,
-} from 'react-native';
+import { View, StyleSheet, RefreshControl, Alert, Animated, PanResponder, SectionList } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { PressableScale } from '@/components/ui/PressableScale';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';

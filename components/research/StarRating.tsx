@@ -1,7 +1,8 @@
 import { PressableScale } from "@/components/ui/PressableScale";
 import type { useTheme } from "@/hooks/useTheme";
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 // ดาวให้คะแนน (ย้ายมาจาก app/research/[slug].tsx ไม่เปลี่ยนโค้ด)
 export function StarRating({
@@ -31,7 +32,7 @@ export function StarRating({
           <Text
             style={{
               fontSize: size,
-              color: i <= Math.round(score) ? "#f59e0b" : colors.border,
+              color: i <= Math.round(score) ? colors.accent : colors.border,
             }}
           >
             ★

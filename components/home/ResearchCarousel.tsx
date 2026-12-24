@@ -1,15 +1,16 @@
 import { PressableScale } from "@/components/ui/PressableScale";
 import { StaggerItem } from "@/components/ui/StaggerItem";
-import { radius, shadows, spacing, typography } from "@/constants/theme";
+import { fonts, spacing, typography } from "@/constants/theme";
 import { useT } from "@/contexts/LanguageContext";
 import { formatRelativeDays } from "@/lib/relativeTime";
 import { useTheme } from "@/hooks/useTheme";
 import type { ResearchItem } from "@/lib/research";
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
+import { BookCover } from "@/components/ui/BookCover";
 import { router } from "expo-router";
 import { useMemo } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 // แถวหนังสือเลื่อนแนวนอนของหน้าแรก ใช้ทั้ง "ยอดนิยม" และ "ล่าสุด"
 // (ย้ายมาจาก app/(tabs)/index.tsx ไม่เปลี่ยนโค้ด — สองส่วนเดิมซ้ำกัน จึงรวมเป็นตัวเดียว)
@@ -17,13 +18,13 @@ const H_CARD_WIDTH = 140;
 const H_COVER_HEIGHT = 196; // ratio 1:1.4
 
 // แสดง rating เป็นตัวเลข เช่น "4.6 ★"
-function RatingBadge({ score, count }: { score: number; count: number }) {
+function RatingBadge({ score, count, color }: { score: number; count: number; color: string }) {
   if (count === 0) return null;
   return (
     <Text
       style={{
         fontSize: 11,
-        color: "#f59e0b",
+        color,
         fontWeight: "600",
         marginTop: 2,
       }}
@@ -91,25 +92,13 @@ export function ResearchCarousel({ title, items, total, ratings }: Props) {
           style={styles.hCard}
           onPress={() => router.push(`/research/${item.slug}` as any)}
         >
-          {item.cover_image ? (
-            <Image
-              source={{ uri: item.cover_image }}
-              style={styles.hCover}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-              transition={200}
-            />
-          ) : (
-            <View style={[styles.hCover, styles.hPlaceholder]}>
-              <Ionicons name="document-text" size={32} color={colors.primary} />
-            </View>
-          )}
+          <BookCover uri={item.cover_image} width={H_CARD_WIDTH} height={H_COVER_HEIGHT} iconSize={32} />
           <View style={styles.hInfo}>
             <Text style={styles.hTitle} numberOfLines={2}>
               {item.title_th}
             </Text>
             {rating && rating.count > 0 && (
-              <RatingBadge score={rating.avg} count={rating.count} />
+              <RatingBadge score={rating.avg} count={rating.count} color={colors.accent} />
             )}
             {item.views > 0 && (
               <View
@@ -173,6 +162,7 @@ export function ResearchCarousel({ title, items, total, ratings }: Props) {
           )}
         />
       )}
+      <View style={styles.shelf} />
     </View>
   );
 }
@@ -186,41 +176,24 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       alignItems: "center",
       marginBottom: spacing.sm,
     },
-    sectionTitle: {
-      ...typography.h3,
-      color: colors.text.primary,
-      paddingLeft: spacing.sm,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.primary,
-    },
+    sectionTitle: { ...typography.h3, color: colors.text.primary },
     seeAll: { ...typography.bodySmall, color: colors.primary },
 
-    hList: { paddingBottom: spacing.xs },
-    hCard: {
-      width: H_CARD_WIDTH,
-      backgroundColor: colors.surface,
-      borderRadius: radius.lg,
-      overflow: "hidden",
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-      ...shadows.md,
+    // เส้นชั้นวางใต้แถวปก ให้ดูเหมือนหนังสือวางบนชั้น
+    hList: {
+      paddingTop: spacing.xs,
+      paddingBottom: spacing.xs,
+      paddingHorizontal: spacing.xs,
     },
-    hCover: {
-      width: H_CARD_WIDTH,
-      height: H_COVER_HEIGHT,
-      backgroundColor: colors.primaryLight,
-    },
-    hPlaceholder: {
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    hInfo: { padding: spacing.sm, paddingBottom: 8 },
+    hCard: { width: H_CARD_WIDTH },
+    hInfo: { paddingTop: spacing.sm, paddingRight: spacing.xs },
     hTitle: {
-      fontSize: 12,
-      fontWeight: "600",
+      fontFamily: fonts.serif,
+      fontSize: 13,
       color: colors.text.primary,
-      lineHeight: 16,
+      lineHeight: 21,
     },
+    shelf: { height: 6, borderRadius: 3, backgroundColor: colors.border, marginTop: -spacing.xs },
     hMeta: { fontSize: 11, color: colors.text.muted },
   });
 }

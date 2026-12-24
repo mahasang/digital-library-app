@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { Text, ActivityIndicator, StyleSheet, ViewStyle } from 'react-native';
-import { radius, typography, spacing } from '@/constants/theme';
+import { ActivityIndicator, StyleSheet, ViewStyle } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { fonts, radius, typography, spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { PressableScale } from '@/components/ui/PressableScale';
 
@@ -57,7 +58,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     ghost: { backgroundColor: 'transparent' },
     disabled: { opacity: 0.5 },
-    text: { ...typography.label },
+    text: { ...typography.label, fontFamily: fonts.serif, fontSize: 15 },
     primaryText: { color: colors.text.inverse },
     outlineText: { color: colors.primary },
     ghostText: { color: colors.primary },

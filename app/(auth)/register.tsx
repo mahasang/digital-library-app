@@ -1,9 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import {
-  View, Text, StyleSheet, ScrollView,
-  KeyboardAvoidingView, Platform, Alert,
-  ActivityIndicator,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';

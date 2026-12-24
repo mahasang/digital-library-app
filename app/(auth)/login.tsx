@@ -12,17 +12,8 @@ import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { PressableScale } from "@/components/ui/PressableScale";
 
 // แยกสาเหตุที่ login ไม่ผ่าน เพื่อไม่ให้ทุกกรณีขึ้นว่า "รหัสผ่านไม่ถูกต้อง"
@@ -255,7 +246,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     },
     title: {
       ...typography.h2,
-      color: colors.text.primary,
+      color: colors.primary,
       marginBottom: spacing.xs,
     },
     subtitle: {

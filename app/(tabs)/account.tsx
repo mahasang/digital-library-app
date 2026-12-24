@@ -24,14 +24,8 @@ import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  View
-} from "react-native";
+import { Alert, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { PressableScale } from "@/components/ui/PressableScale";
 
 // date_of_birth เก็บเป็น 'YYYY-MM-DD' string — แปลงผ่าน getFullYear/getMonth/getDate
@@ -359,7 +353,7 @@ export default function AccountScreen() {
                 transition={200}
               />
               <View style={styles.avatarEditBadge}>
-                <Ionicons name="camera" size={12} color="#fff" />
+                <Ionicons name="camera" size={12} color={colors.text.inverse} />
               </View>
             </PressableScale>
             <View style={styles.profileInfo}>
@@ -679,7 +673,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       justifyContent: "center",
       marginTop: spacing.xs,
     },
-    loginCardBtnText: { ...typography.label, color: "#fff" },
+    loginCardBtnText: { ...typography.label, color: colors.text.inverse },
     loginCardBtnOutline: {
       width: "100%",
       height: 48,

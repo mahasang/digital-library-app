@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
@@ -267,7 +258,7 @@ export default function BlogDetailScreen() {
       {/* Header */}
       <View style={styles.header}>
         <PressableScale accessibilityLabel={t('common_back')} onPress={() => router.back()} style={styles.headerBack}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
+          <Ionicons name="arrow-back" size={24} color={colors.text.inverse} />
         </PressableScale>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {title}
@@ -322,12 +313,12 @@ export default function BlogDetailScreen() {
             disabled={likeLoading}
           >
             {likeLoading ? (
-              <ActivityIndicator size="small" color={liked ? "#fff" : colors.primary} />
+              <ActivityIndicator size="small" color={liked ? colors.text.inverse : colors.primary} />
             ) : (
               <Ionicons
                 name={liked ? "heart" : "heart-outline"}
                 size={18}
-                color={liked ? "#fff" : colors.primary}
+                color={liked ? colors.text.inverse : colors.primary}
               />
             )}
             <Text style={[styles.likeBtnText, liked && styles.likeBtnTextActive]}>
@@ -370,9 +361,9 @@ export default function BlogDetailScreen() {
               disabled={!commentText.trim() || !session || commentLoading}
             >
               {commentLoading ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={colors.text.inverse} />
               ) : (
-                <Ionicons name="send" size={16} color="#fff" />
+                <Ionicons name="send" size={16} color={colors.text.inverse} />
               )}
             </PressableScale>
           </View>
@@ -482,7 +473,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     headerBack: { width: 40 },
     headerTitle: {
       ...typography.label,
-      color: "#fff",
+      color: colors.text.inverse,
       flex: 1,
       textAlign: "center",
     },
@@ -520,7 +511,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       backgroundColor: colors.primary,
       borderRadius: radius.md,
     },
-    backBtnText: { ...typography.label, color: "#fff" },
+    backBtnText: { ...typography.label, color: colors.text.inverse },
 
     // Like
     likeRow: {
@@ -550,7 +541,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       fontSize: 13,
       color: colors.primary,
     },
-    likeBtnTextActive: { color: "#fff" },
+    likeBtnTextActive: { color: colors.text.inverse },
     likeCount: {
       fontSize: 12,
       color: colors.primary,

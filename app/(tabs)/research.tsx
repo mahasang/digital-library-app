@@ -1,16 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  View, Text, StyleSheet, FlatList, ScrollView,
-  ActivityIndicator,
-  Dimensions,
-} from 'react-native';
+import { View, StyleSheet, FlatList, ScrollView, ActivityIndicator, Dimensions } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { StaggerItem } from '@/components/ui/StaggerItem';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { spacing, typography, radius, shadows } from '@/constants/theme';
+import { fonts, spacing, typography, radius } from '@/constants/theme';
+import { BookCover } from '@/components/ui/BookCover';
 import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/contexts/LanguageContext';
 import type { TranslationKey } from "@/constants/translations";
@@ -101,19 +98,7 @@ export default function ShelfScreen() {
         style={styles.hCard}
         onPress={() => router.push(`/research/${item.slug}` as any)}
       >
-        {item.cover_image ? (
-          <Image
-            source={{ uri: item.cover_image }}
-            style={styles.hCover}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={200}
-          />
-        ) : (
-          <View style={[styles.hCover, styles.hPlaceholder]}>
-            <Ionicons name="document-text" size={24} color={colors.primary} />
-          </View>
-        )}
+        <BookCover uri={item.cover_image} width={H_CARD_WIDTH} height={H_COVER_HEIGHT} iconSize={24} />
         <View style={styles.hInfo}>
           <Text style={styles.hTitle} numberOfLines={2}>{item.title_th}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 3, marginTop: 2 }}>
@@ -242,19 +227,7 @@ export default function ShelfScreen() {
                       style={[styles.bookCard, { width: CARD_WIDTH }]}
                       onPress={() => router.push(`/research/${item.slug}` as any)}
                     >
-                      {item.cover_image ? (
-                        <Image
-                          source={{ uri: item.cover_image }}
-                          style={[styles.bookCover, { height: COVER_HEIGHT }]}
-                          contentFit="cover"
-                          cachePolicy="memory-disk"
-                          transition={200}
-                        />
-                      ) : (
-                        <View style={[styles.bookCover, styles.bookPlaceholder, { height: COVER_HEIGHT }]}>
-                          <Ionicons name="document-text" size={28} color={colors.primary} />
-                        </View>
-                      )}
+                      <BookCover uri={item.cover_image} width="100%" height={COVER_HEIGHT} />
                       <View style={styles.cardInfo}>
                         <Text style={styles.bookTitle} numberOfLines={2}>{item.title_th}</Text>
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 3, marginTop: 2 }}>
@@ -331,12 +304,6 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     hList: { paddingHorizontal: SIDE_PADDING },
     hCard: {
       width: H_CARD_WIDTH,
-      backgroundColor: colors.surface,
-      borderRadius: radius.lg,
-      overflow: 'hidden',
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-      ...shadows.md,
     },
     hCover: {
       width: H_CARD_WIDTH,
@@ -350,10 +317,10 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     hInfo: { padding: spacing.xs, paddingBottom: 6 },
     hTitle: {
-      fontSize: 12,
-      fontWeight: '600',
+      fontFamily: fonts.serif,
+      fontSize: 13,
       color: colors.text.primary,
-      lineHeight: 17,
+      lineHeight: 21,
     },
     hMeta: { fontSize: 11, color: colors.text.muted },
 
@@ -367,12 +334,6 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       marginBottom: CARD_GAP,
     },
     bookCard: {
-      backgroundColor: colors.surface,
-      borderRadius: radius.lg,
-      overflow: 'hidden',
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
-      ...shadows.md,
     },
     bookCover: { width: '100%', backgroundColor: colors.primaryLight },
     bookPlaceholder: {
@@ -380,12 +341,12 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    cardInfo: { padding: spacing.xs, paddingBottom: 6 },
+    cardInfo: { paddingTop: spacing.sm, paddingBottom: 6 },
     bookTitle: {
+      fontFamily: fonts.serif,
       fontSize: 12,
-      fontWeight: '600',
       color: colors.text.primary,
-      lineHeight: 17,
+      lineHeight: 20,
     },
   });
 }

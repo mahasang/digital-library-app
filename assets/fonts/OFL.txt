@@ -1,0 +1,5 @@
+Noto Sans Lao and Noto Serif Lao
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/lao)
+
+These fonts are licensed under the SIL Open Font License, Version 1.1.
+The full license text is available at https://openfontlicense.org
