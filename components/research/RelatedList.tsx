@@ -4,11 +4,11 @@ import { spacing } from "@/constants/theme";
 import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import type { ResearchItem } from "@/lib/research";
-import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
+import { BookCover } from "@/components/ui/BookCover";
 import { router } from "expo-router";
 import React, { useMemo } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 /**
  * รายการงานวิจัยที่เกี่ยวข้อง (ย้ายมาจาก app/research/[slug].tsx ไม่เปลี่ยนโค้ด)
@@ -36,32 +36,7 @@ export function RelatedList({ related }: { related: ResearchItem[] }) {
                   router.push(`/research/${r.slug}` as any)
                 }
               >
-                {r.cover_image ? (
-                  <Image
-                    source={{ uri: r.cover_image }}
-                    style={styles.relatedCover}
-                    contentFit="cover"
-                    cachePolicy="memory-disk"
-                    transition={200}
-                  />
-                ) : (
-                  <View
-                    style={[
-                      styles.relatedCover,
-                      {
-                        backgroundColor: colors.primaryLight,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name="document-text"
-                      size={20}
-                      color={colors.primary}
-                    />
-                  </View>
-                )}
+                <BookCover uri={r.cover_image} width={100} height={140} />
                 <Text style={styles.relatedTitle} numberOfLines={2}>
                   {r.title_th}
                 </Text>

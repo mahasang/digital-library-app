@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { FadeInView } from "@/components/ui/FadeInView";
-import { radius, shadows, spacing, typography } from "@/constants/theme";
+import { fonts, radius, spacing, typography } from "@/constants/theme";
+import { BookCover } from "@/components/ui/BookCover";
 import { useT } from "@/contexts/LanguageContext";
 import type { TranslationKey } from "@/constants/translations";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
@@ -15,22 +16,11 @@ import {
 } from "@/lib/research";
 import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Share, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { CommentsTab, type Comment } from "@/components/research/CommentsTab";
 import { RelatedList } from "@/components/research/RelatedList";
@@ -380,7 +370,7 @@ export default function ResearchDetailScreen() {
             <Ionicons
               name={isFavorite ? "heart" : "heart-outline"}
               size={22}
-              color={isFavorite ? "#f87171" : colors.text.primary}
+              color={isFavorite ? colors.error : colors.text.primary}
             />
           </PopView>
           {favCount > 0 && <Text style={styles.favCount}>{favCount}</Text>}
@@ -395,25 +385,7 @@ export default function ResearchDetailScreen() {
           {/* ── Hero Row: ปกซ้าย + info ขวา ── */}
           <View style={styles.heroRow}>
             {/* ปก */}
-            <View style={styles.coverWrapper}>
-              {item.cover_image ? (
-                <Image
-                  source={{ uri: item.cover_image }}
-                  style={styles.cover}
-                  contentFit="cover"
-                  cachePolicy="memory-disk"
-                  transition={300}
-                />
-              ) : (
-                <View style={[styles.cover, styles.coverPlaceholder]}>
-                  <Ionicons
-                    name="document-text-outline"
-                    size={40}
-                    color={colors.primary}
-                  />
-                </View>
-              )}
-            </View>
+            <BookCover uri={item.cover_image} width={COVER_W} height={COVER_H} iconSize={40} />
 
             {/* Info */}
             <View style={styles.heroInfo}>
@@ -452,7 +424,7 @@ export default function ResearchDetailScreen() {
               {ratingCount > 0 ? (
                 <View style={styles.ratingInline}>
                   <Text style={styles.ratingNum}>{avgRating.toFixed(1)}</Text>
-                  <Text style={{ color: "#f59e0b", fontSize: 14 }}>★</Text>
+                  <Text style={{ color: colors.accent, fontSize: 14 }}>★</Text>
                   <Text style={styles.ratingInlineCount}>({ratingCount})</Text>
                 </View>
               ) : null}
@@ -620,7 +592,7 @@ export default function ResearchDetailScreen() {
               router.push(`/research/${slug}/pdf` as any);
             }}
           >
-            <Ionicons name="document-text" size={18} color="#fff" />
+            <Ionicons name="document-text" size={18} color={colors.text.inverse} />
             <Text style={styles.pdfBtnText}>{t("detail_read_pdf")}</Text>
           </PressableScale>
         </View>
@@ -668,7 +640,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     },
     favCount: {
       fontSize: 12,
-      color: "#f87171",
+      color: colors.error,
       fontWeight: "700",
       marginTop: -4,
     },
@@ -680,25 +652,13 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       flexDirection: "row",
       gap: spacing.md,
       padding: spacing.lg,
-      backgroundColor: colors.surface,
-    },
-    coverWrapper: {
-      ...shadows.md,
-      borderRadius: radius.md,
-      overflow: "hidden",
-    },
-    cover: { width: COVER_W, height: COVER_H },
-    coverPlaceholder: {
-      backgroundColor: colors.primaryLight,
-      alignItems: "center",
-      justifyContent: "center",
     },
     heroInfo: {
       flex: 1,
       gap: spacing.xs,
       justifyContent: "flex-start",
     },
-    title: { ...typography.h3, color: colors.text.primary, lineHeight: 24 },
+    title: { ...typography.h3, color: colors.text.primary },
     titleEn: {
       ...typography.caption,
       color: colors.text.secondary,
@@ -748,7 +708,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       borderRadius: radius.md,
       paddingVertical: spacing.md,
     },
-    pdfBtnText: { ...typography.label, color: "#fff", fontSize: 15 },
+    pdfBtnText: { ...typography.label, fontFamily: fonts.serif, color: colors.text.inverse, fontSize: 15 },
 
     // ── Details Grid ──
     detailGrid: {
@@ -756,7 +716,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       marginHorizontal: spacing.lg,
       marginTop: spacing.md,
       backgroundColor: colors.surface,
-      borderRadius: radius.lg,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       overflow: "hidden",
@@ -789,7 +749,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       marginTop: spacing.md,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
-      backgroundColor: colors.surface,
+      marginHorizontal: spacing.lg,
     },
     tab: {
       flex: 1,
@@ -799,7 +759,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       borderBottomColor: "transparent",
     },
     tabActive: { borderBottomColor: colors.primary },
-    tabText: { ...typography.label, color: colors.text.muted, fontSize: 13 },
+    tabText: { ...typography.label, fontFamily: fonts.serif, color: colors.text.muted, fontSize: 14 },
     tabTextActive: { color: colors.primary },
 
     // ── Tab Content ──
@@ -823,12 +783,13 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     infoValue: { ...typography.body, color: colors.text.secondary },
     keywords: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
     keyword: {
-      backgroundColor: colors.primaryLight,
-      borderRadius: radius.full,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.sm,
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
     },
-    keywordText: { ...typography.caption, color: colors.primary },
+    keywordText: { ...typography.caption, color: colors.text.secondary },
 
     // ── Rating Card ──
 

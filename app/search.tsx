@@ -1,10 +1,6 @@
-import {
-  View, Text, StyleSheet, FlatList, TextInput,
-  ScrollView, ActivityIndicator,
-  Dimensions, Modal,
-} from 'react-native';
+import { View, StyleSheet, FlatList, TextInput, ScrollView, ActivityIndicator, Dimensions, Modal } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,7 +11,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { getPublicResearch, ResearchItem } from '@/lib/research';
 import { supabase } from '@/lib/supabase';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { spacing, typography, radius, shadows } from '@/constants/theme';
+import { fonts, spacing, typography, radius } from '@/constants/theme';
+import { BookCover } from '@/components/ui/BookCover';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const NUM_COLUMNS = 3;
@@ -29,7 +26,7 @@ function StarRow({ score = 0, colors }: { score?: number; colors: ReturnType<typ
   return (
     <View style={{ flexDirection: 'row', gap: 1, marginTop: 2 }}>
       {[1, 2, 3, 4, 5].map(i => (
-        <Text key={i} style={{ fontSize: 11, color: i <= Math.round(score) ? '#f59e0b' : colors.border }}>★</Text>
+        <Text key={i} style={{ fontSize: 11, color: i <= Math.round(score) ? colors.accent : colors.border }}>★</Text>
       ))}
     </View>
   );
@@ -175,19 +172,7 @@ export default function SearchScreen() {
       style={[styles.bookCard, { width: CARD_WIDTH }]}
       onPress={() => router.push(`/research/${item.slug}` as any)}
     >
-      {item.cover_image ? (
-        <Image
-          source={{ uri: item.cover_image }}
-          style={[styles.cover, { height: COVER_HEIGHT }]}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          transition={200}
-        />
-      ) : (
-        <View style={[styles.cover, styles.placeholder, { height: COVER_HEIGHT }]}>
-          <Ionicons name="document-text" size={28} color={colors.primary} />
-        </View>
-      )}
+      <BookCover uri={item.cover_image} width="100%" height={COVER_HEIGHT} />
       <View style={styles.cardInfo}>
         <Text style={styles.cardTitle} numberOfLines={2}>{item.title_th}</Text>
         <StarRow score={0} colors={colors} />
@@ -267,7 +252,7 @@ export default function SearchScreen() {
       {/* ── Header ── */}
       <View style={styles.header}>
         <PressableScale accessibilityLabel={t('common_back')} onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
+          <Ionicons name="arrow-back" size={24} color={colors.text.inverse} />
         </PressableScale>
         <View style={styles.searchBar}>
           <Ionicons name="search-outline" size={16} color={colors.text.muted} />
@@ -290,7 +275,7 @@ export default function SearchScreen() {
           style={styles.filterBtn}
           onPress={() => setFilterVisible(true)}
         >
-          <Ionicons name="options-outline" size={22} color="#fff" />
+          <Ionicons name="options-outline" size={22} color={colors.text.inverse} />
           {activeFilters > 0 && (
             <View style={styles.filterBadge}>
               <Text style={styles.filterBadgeText}>{activeFilters}</Text>
@@ -494,7 +479,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: '#fff',
+      backgroundColor: colors.surface,
       borderRadius: radius.full,
       paddingHorizontal: spacing.md,
       height: 40,
@@ -536,7 +521,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
     chipText: { ...typography.caption, color: colors.text.secondary },
-    chipTextActive: { color: '#fff', fontWeight: '600' },
+    chipTextActive: { color: colors.text.inverse, fontWeight: '600' },
     yearRow: {
       flexDirection: 'row', alignItems: 'center',
       gap: spacing.sm, marginTop: spacing.xs,
@@ -559,7 +544,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       flex: 1, height: 48, borderRadius: radius.md,
       backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
     },
-    applyText: { ...typography.label, color: '#fff' },
+    applyText: { ...typography.label, color: colors.text.inverse },
 
     // ── Tabs ──
     tabsWrapper: {
@@ -576,10 +561,10 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       borderRadius: radius.full,
       backgroundColor: 'rgba(255,255,255,0.2)',
     },
-    tabActive: { backgroundColor: '#fff' },
+    tabActive: { backgroundColor: colors.surface },
     tabText: {
       ...typography.label,
-      color: 'rgba(255,255,255,0.9)',
+      color: colors.text.inverse,
       fontSize: 13,
     },
     tabTextActive: { color: colors.primary },
@@ -602,12 +587,6 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       marginBottom: CARD_GAP,
     },
     bookCard: {
-      backgroundColor: colors.surface,
-      borderRadius: radius.md,
-      overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: colors.border,
-      ...shadows.sm,
     },
     cover: { width: '100%', backgroundColor: colors.primaryLight },
     placeholder: {
@@ -616,15 +595,15 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       justifyContent: 'center',
     },
     cardInfo: {
-      padding: spacing.xs,
+      paddingTop: spacing.sm,
       paddingBottom: 6,
     },
     cardTitle: {
       ...typography.caption,
+      fontFamily: fonts.serif,
       color: colors.text.primary,
-      fontSize: 11,
-      lineHeight: 15,
-      fontWeight: '600',
+      fontSize: 12,
+      lineHeight: 20,
     },
     cardMeta: { fontSize: 11, color: colors.text.muted },
 
@@ -660,7 +639,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
       color: colors.text.primary,
     },
     pageNumActive: {
-      color: '#fff',
+      color: colors.text.inverse,
     },
     pageDots: {
       fontSize: 14,

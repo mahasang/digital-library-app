@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Ionicons } from '@expo/vector-icons';
+import { BookCover } from '@/components/ui/BookCover';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { radius, shadows, spacing, typography } from '@/constants/theme';
+import { fonts, radius, spacing, typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import type { ResearchItem } from '@/lib/research';
 
@@ -29,21 +30,7 @@ export function ResearchRowCard({ item, onPress, showDownloads = false }: Resear
 
   return (
     <PressableScale style={styles.card} onPress={onPress}>
-      <View style={styles.coverArea}>
-        {item.cover_image ? (
-          <Image
-            source={{ uri: item.cover_image }}
-            style={styles.cover}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={200}
-          />
-        ) : (
-          <View style={[styles.cover, styles.coverPlaceholder]}>
-            <Ionicons name="document-text" size={28} color={colors.primary} />
-          </View>
-        )}
-      </View>
+      <BookCover uri={item.cover_image} width={72} height={100} />
       <View style={styles.cardContent}>
         <Text style={styles.title} numberOfLines={2}>{item.title_th}</Text>
         {item.title_en ? (
@@ -76,27 +63,22 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
   return StyleSheet.create({
     card: {
       flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
       backgroundColor: colors.surface,
-      borderRadius: radius.xl,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
-      overflow: 'hidden',
-      ...shadows.sm,
+      padding: spacing.sm,
+      paddingLeft: spacing.md,
     },
-    coverArea: { width: 90 },
-    cover: { width: 90, height: 120, backgroundColor: colors.primaryLight },
-    coverPlaceholder: {
-      backgroundColor: colors.primaryLight,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    cardContent: { flex: 1, padding: spacing.md, gap: 4, justifyContent: 'center' },
-    title: { ...typography.label, color: colors.text.primary, lineHeight: 20 },
+    cardContent: { flex: 1, gap: 4, justifyContent: 'center' },
+    title: { ...typography.label, fontFamily: fonts.serif, fontSize: 15, lineHeight: 24, color: colors.text.primary },
     titleEn: { ...typography.caption, color: colors.text.secondary },
     badge: {
       alignSelf: 'flex-start',
       backgroundColor: colors.primaryLight,
-      borderRadius: radius.full,
+      borderRadius: radius.sm,
       paddingHorizontal: spacing.sm,
       paddingVertical: 2,
     },

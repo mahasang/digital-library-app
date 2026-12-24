@@ -4,7 +4,8 @@ import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 /**
  * การ์ด "เกี่ยวกับ" (นโยบาย เงื่อนไข ให้คะแนนแอป แจ้งบั๊ก เวอร์ชัน)

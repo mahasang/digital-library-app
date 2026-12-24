@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { View, TextInput, Text, StyleSheet, TextInputProps } from 'react-native';
+import { View, TextInput, StyleSheet, TextInputProps } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Ionicons } from '@expo/vector-icons';
-import { radius, spacing, typography } from '@/constants/theme';
+import { spacing, typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useT } from '@/contexts/LanguageContext';
 
@@ -51,17 +52,15 @@ export function Input({ label, error, secureToggle, ...props }: InputProps) {
 function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
   return StyleSheet.create({
     container: { marginBottom: spacing.md },
-    label: { ...typography.label, color: colors.text.primary, marginBottom: spacing.xs },
+    label: { ...typography.bodySmall, color: colors.text.secondary },
     inputWrapper: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderWidth: 1.5,
-      borderRadius: radius.md,
-      backgroundColor: colors.surface,
-      paddingHorizontal: spacing.md,
-      height: 52,
+      // ช่องกรอกแบบเส้นใต้ ตามแนวดีไซน์ห้องสมุด
+      borderBottomWidth: 1.5,
+      height: 48,
     },
-    inputNormal: { borderColor: colors.border },
+    inputNormal: { borderColor: colors.text.primary },
     inputError: { borderColor: colors.error },
     input: { flex: 1, ...typography.body, color: colors.text.primary },
     eyeIcon: { padding: spacing.xs },

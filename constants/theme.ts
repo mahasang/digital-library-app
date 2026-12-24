@@ -3,43 +3,61 @@
 // โหมดมืด: primary เป็นสีอ่อนเพื่อให้ตัวอักษร/ไอคอนอ่านออก (contrast) ส่วน text.inverse เป็นสีเข้ม
 // สำหรับตัวอักษรบนปุ่ม primary — สถานะ error/success/warning คงค่าเดิมของแอป
 
+// แนวดีไซน์ "ห้องสมุดอบอุ่น" (แบบ B): พื้นสีกระดาษ เขียวเข้ม + ทอง
+// โหมดมืด: primary เป็นสีเขียวอ่อนเพื่อให้ตัวอักษร/ไอคอนอ่านออก ส่วน text.inverse เป็นสีเข้ม
+// สำหรับตัวอักษรบนปุ่ม primary — accent (ทอง) ใช้กับดาวคะแนนและจุดเน้นเล็ก ๆ
+
 export const colors = {
-  background: '#F5F2ED',
-  surface: '#FDFCFA',
-  primary: '#2D4A8C',
-  primaryLight: '#E8EDF8',
-  primaryDark: '#1E3363',
+  background: '#F6F1E7',
+  surface: '#FBF7EF',
+  primary: '#1F4D3A',
+  primaryLight: '#E4EBE1',
+  primaryDark: '#123326',
+  accent: '#A8841A',
+  onAccent: '#2B2418', // ตัวอักษรบนพื้นทอง
   text: {
-    primary: '#1A2235',
-    secondary: '#4A5568',
-    muted: '#7A8599',
-    inverse: '#FFFFFF',
+    primary: '#2B2418',
+    secondary: '#5E5038',
+    muted: '#76674D',
+    inverse: '#FBF7EF',
   },
-  border: '#DDD8CF',
-  error: '#ef4444',
-  success: '#22c55e',
-  warning: '#f59e0b',
-  // ไล่สีของ hero banner หน้าแรก
-  heroGradient: ['#2D4A8C', '#1E3363'] as readonly [string, string],
+  border: '#E3D8C4',
+  error: '#C0392B',
+  success: '#2E7D4F',
+  warning: '#B7791F',
+  // แบนเนอร์หน้าแรก: เขียวเกือบทึบ
+  heroGradient: ['#1F4D3A', '#173D2D'] as readonly [string, string],
 };
 
 export const darkColors = {
-  background: '#0D1525',
-  surface: '#141E30',
-  primary: '#7F9AD9',
-  primaryLight: '#1A2A4A',
-  primaryDark: '#4A6FC4',
+  background: '#14120E',
+  surface: '#1E1B15',
+  primary: '#8FC2A6',
+  primaryLight: '#24332B',
+  primaryDark: '#5E9C7D',
+  accent: '#D9B74A',
+  onAccent: '#2B2418',
   text: {
-    primary: '#EEF1F8',
-    secondary: '#AAB4CC',
-    muted: '#7986A6',
-    inverse: '#0D1525',
+    primary: '#F1EADC',
+    secondary: '#C9BFA9',
+    muted: '#9E937C',
+    inverse: '#14120E',
   },
-  border: '#283554',
-  error: '#ef4444',
-  success: '#22c55e',
-  warning: '#f59e0b',
-  heroGradient: ['#24375C', '#0D1525'] as readonly [string, string],
+  border: '#352F25',
+  error: '#EF6F5E',
+  success: '#5CBF85',
+  warning: '#E0A84A',
+  heroGradient: ['#24332B', '#1A2620'] as readonly [string, string],
+};
+
+// ฟอนต์ลาวที่ฝังในแอป (assets/fonts, โหลดใน app/_layout.tsx) — ชื่อตรงกับคีย์ที่ useFonts ลงทะเบียน
+// ภาษาไทย/เวียดนาม/อังกฤษที่ฟอนต์ไม่มี Android จะใช้ฟอนต์ระบบแทนเอง
+export const fonts = {
+  regular: 'NotoSansLao',
+  semibold: 'NotoSansLao-SemiBold',
+  bold: 'NotoSansLao-Bold',
+  serif: 'NotoSerifLao-SemiBold',
+  serifBold: 'NotoSerifLao-Bold',
 };
 
 export const spacing = {
@@ -47,18 +65,19 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: 8, md: 12, lg: 16, xl: 24, full: 9999,
+  sm: 6, md: 10, lg: 14, xl: 18, full: 9999,
 };
 
-// lineHeight ≈ 1.5 เท่าของ fontSize เพื่อไม่ให้สระ/วรรณยุกต์ลาวและไทยถูกตัด (เว็บใช้ 1.5 สำหรับลาวเช่นกัน)
+// lineHeight ≈ 1.6 เท่าของ fontSize เพื่อไม่ให้สระ/วรรณยุกต์ลาวและไทยถูกตัด
+// หัวข้อใช้ Noto Serif Lao (มีเชิง) เนื้อหาใช้ Noto Sans Lao — น้ำหนักอยู่ในชื่อฟอนต์ จึงไม่ใส่ fontWeight
 export const typography = {
-  h1: { fontSize: 28, fontWeight: '700' as const, lineHeight: 42 },
-  h2: { fontSize: 22, fontWeight: '700' as const, lineHeight: 33 },
-  h3: { fontSize: 18, fontWeight: '600' as const, lineHeight: 27 },
-  body: { fontSize: 16, fontWeight: '400' as const, lineHeight: 24 },
-  bodySmall: { fontSize: 14, fontWeight: '400' as const, lineHeight: 21 },
-  caption: { fontSize: 12, fontWeight: '400' as const, lineHeight: 18 },
-  label: { fontSize: 14, fontWeight: '600' as const, lineHeight: 21 },
+  h1: { fontSize: 28, fontFamily: fonts.serifBold, lineHeight: 44 },
+  h2: { fontSize: 22, fontFamily: fonts.serifBold, lineHeight: 35 },
+  h3: { fontSize: 18, fontFamily: fonts.serif, lineHeight: 29 },
+  body: { fontSize: 16, fontFamily: fonts.regular, lineHeight: 26 },
+  bodySmall: { fontSize: 14, fontFamily: fonts.regular, lineHeight: 22 },
+  caption: { fontSize: 12, fontFamily: fonts.regular, lineHeight: 19 },
+  label: { fontSize: 14, fontFamily: fonts.semibold, lineHeight: 22 },
 };
 
 export const shadows = {

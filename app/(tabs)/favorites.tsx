@@ -1,9 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet, FlatList,
-  RefreshControl,
-  Animated, PanResponder, Alert,
-} from 'react-native';
+import { View, StyleSheet, FlatList, RefreshControl, Animated, PanResponder, Alert } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { PressableScale } from '@/components/ui/PressableScale';
 import * as Haptics from 'expo-haptics';
 import { useCollapseRemove } from '@/hooks/useCollapseRemove';
@@ -295,7 +292,7 @@ function createStyles(colors: ReturnType<typeof useTheme>['colors']) {
     },
     sortBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
     sortBtnText: { ...typography.caption, color: colors.text.secondary },
-    sortBtnTextActive: { color: '#fff' },
+    sortBtnTextActive: { color: colors.text.inverse },
     list: { padding: spacing.md },
     swipeBg: {
       position: 'absolute',

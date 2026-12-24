@@ -1,8 +1,6 @@
 import { useState, useMemo } from 'react';
-import {
-  View, Text, StyleSheet,
-  KeyboardAvoidingView, Platform, ScrollView,
-} from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';

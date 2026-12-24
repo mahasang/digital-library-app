@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Stack, router, useRootNavigationState } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -23,9 +24,21 @@ export default function RootLayout() {
   const handledResponseId = useRef<string | null>(null);
   const lastResponse = Notifications.useLastNotificationResponse();
   const navigationState = useRootNavigationState();
+  // ฟอนต์ลาวที่ฝังในแอป — ชื่อคีย์ต้องตรงกับ fonts ใน constants/theme.ts
+  const [fontsLoaded, fontError] = useFonts({
+    NotoSansLao: require('../assets/fonts/NotoSansLao-Regular.ttf'),
+    'NotoSansLao-SemiBold': require('../assets/fonts/NotoSansLao-SemiBold.ttf'),
+    'NotoSansLao-Bold': require('../assets/fonts/NotoSansLao-Bold.ttf'),
+    'NotoSerifLao-SemiBold': require('../assets/fonts/NotoSerifLao-SemiBold.ttf'),
+    'NotoSerifLao-Bold': require('../assets/fonts/NotoSerifLao-Bold.ttf'),
+  });
+  const fontsReady = fontsLoaded || !!fontError; // โหลดฟอนต์ไม่ได้ก็เปิดแอปด้วยฟอนต์ระบบ
 
   useEffect(() => {
-    SplashScreen.hideAsync();
+    if (fontsReady) SplashScreen.hideAsync();
+  }, [fontsReady]);
+
+  useEffect(() => {
 
     // Register push token เมื่อ user login
     // INITIAL_SESSION = ผู้ใช้ที่ login ค้างไว้ก่อนเปิดแอป (SIGNED_IN ไม่ยิงให้คนกลุ่มนี้)
@@ -81,6 +94,8 @@ export default function RootLayout() {
     if (route) router.push(route as any);
     Notifications.clearLastNotificationResponseAsync().catch(() => {});
   }, [lastResponse, navigationState?.key]);
+
+  if (!fontsReady) return null;
 
   return (
     <LanguageProvider>

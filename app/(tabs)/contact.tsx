@@ -5,16 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { Fragment, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Linking,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { PressableScale } from "@/components/ui/PressableScale";
 
 export default function ContactScreen() {
@@ -244,7 +236,7 @@ export default function ContactScreen() {
                   disabled={sending}
                 >
                   {sending ? (
-                    <ActivityIndicator color="#fff" size="small" />
+                    <ActivityIndicator color={colors.text.inverse} size="small" />
                   ) : (
                     <Text style={styles.sendBtnText}>
                       {t("contact_form_send")}
@@ -318,7 +310,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       paddingBottom: spacing.lg,
       paddingHorizontal: spacing.lg,
     },
-    headerTitle: { ...typography.h2, color: "#fff" },
+    headerTitle: { ...typography.h2, color: colors.text.inverse },
     headerSub: {
       ...typography.body,
       color: "rgba(255,255,255,0.8)",
@@ -418,7 +410,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       marginTop: spacing.xs,
     },
     sendBtnDisabled: { opacity: 0.6 },
-    sendBtnText: { ...typography.label, color: "#fff" },
+    sendBtnText: { ...typography.label, color: colors.text.inverse },
     successBox: {
       alignItems: "center",
       gap: spacing.md,

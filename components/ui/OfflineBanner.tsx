@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Text, StyleSheet, Animated } from 'react-native';
+import { StyleSheet, Animated } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { useT } from '@/contexts/LanguageContext';
 

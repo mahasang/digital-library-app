@@ -1,6 +1,7 @@
 import { HapticTab } from "@/components/haptic-tab";
 import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
+import { fonts } from "@/constants/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,7 +30,7 @@ export default function TabsLayout() {
           width: "100%", // เพิ่ม
           left: 0, // เพิ่ม
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.semibold },
         tabBarButton: HapticTab,
       }}
     >

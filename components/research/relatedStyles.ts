@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { radius, spacing, typography } from "@/constants/theme";
+import { fonts, spacing, typography } from "@/constants/theme";
 import type { useTheme } from "@/hooks/useTheme";
 
 // สไตล์รายการงานที่เกี่ยวข้อง ย้ายมาจาก app/research/[slug].tsx ไม่เปลี่ยนค่า
@@ -17,19 +17,14 @@ export function createRelatedStyles(colors: ReturnType<typeof useTheme>["colors"
     relatedCard: {
       width: 100,
       marginRight: spacing.sm,
-      backgroundColor: colors.surface,
-      borderRadius: radius.md,
-      overflow: "hidden",
-      borderWidth: 1,
-      borderColor: colors.border,
     },
     relatedCover: { width: 100, height: 140 },
     relatedTitle: {
+      fontFamily: fonts.serif,
       fontSize: 12,
-      fontWeight: "600",
       color: colors.text.primary,
-      padding: spacing.xs,
-      lineHeight: 15,
+      paddingTop: spacing.xs,
+      lineHeight: 20,
     },
   });
 }

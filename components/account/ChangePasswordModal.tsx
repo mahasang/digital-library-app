@@ -6,7 +6,8 @@ import { useT } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
-import { Modal, TextInput as RNTextInput, Text, View } from "react-native";
+import { Modal, TextInput as RNTextInput, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 type SetState<T> = React.Dispatch<React.SetStateAction<T>>;
 

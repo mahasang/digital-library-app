@@ -1,12 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  
-  ActivityIndicator,
-} from "react-native";
+import { View, StyleSheet, FlatList, ActivityIndicator } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { PressableScale } from "@/components/ui/PressableScale";
 
 import { Image } from "expo-image";
@@ -93,7 +87,7 @@ export default function BlogListScreen() {
       <StatusBar style="light" />
       <View style={styles.header}>
         <PressableScale accessibilityLabel={t('common_back')} onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
+          <Ionicons name="arrow-back" size={24} color={colors.text.inverse} />
         </PressableScale>
         <Text style={styles.headerTitle}>{t("blog_title")}</Text>
         <View style={{ width: 40 }} />
@@ -132,7 +126,7 @@ function createStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       paddingHorizontal: spacing.md,
     },
     backBtn: { width: 40, alignItems: "flex-start" },
-    headerTitle: { ...typography.h2, color: "#fff" },
+    headerTitle: { ...typography.h2, color: colors.text.inverse },
     center: {
       flex: 1,
       alignItems: "center",
