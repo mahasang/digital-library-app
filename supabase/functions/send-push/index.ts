@@ -82,18 +82,21 @@ serve(async (req) => {
     }
     const { type, title, body, data, user_id, broadcast } = payload;
 
+    // ทุกโหมด (broadcast และส่งรายคน) ต้องมี x-push-secret ตรงกับ PUSH_BROADCAST_SECRET
+    // ผู้เรียกที่ถูกต้องมีแค่ฝั่งเซิร์ฟเวอร์ (trigger ใน DB อ่าน secret จาก Vault)
+    // anon key ที่ฝังในแอปผ่าน verify_jwt ได้ จึงใช้ JWT ยืนยันตัวตนผู้ส่งไม่ได้
+    // ไม่ได้ตั้งค่า secret ไว้ = ปฏิเสธทุกคำขอ
+    const expected = Deno.env.get('PUSH_BROADCAST_SECRET') ?? '';
+    const provided = req.headers.get('x-push-secret') ?? '';
+    if (!expected || !safeEqual(provided, expected)) {
+      return jsonResponse({ error: 'forbidden' }, 403);
+    }
+
     // ดึง push tokens
     let tokens: string[] = [];
 
     if (broadcast) {
-      // broadcast ส่งถึงผู้ใช้ทุกคน — ต้องมี x-push-secret ตรงกับ PUSH_BROADCAST_SECRET
-      // ไม่ได้ตั้งค่า secret ไว้ = ปฏิเสธทุกคำขอ (anon key ที่ฝังในแอปจึงใช้ broadcast ไม่ได้)
-      const expected = Deno.env.get('PUSH_BROADCAST_SECRET') ?? '';
-      const provided = req.headers.get('x-push-secret') ?? '';
-      if (!expected || !safeEqual(provided, expected)) {
-        return jsonResponse({ error: 'forbidden' }, 403);
-      }
-
+      // broadcast ส่งถึงผู้ใช้ทุกคน
       const prefKey = PREF_KEYS[type];
 
       // ผู้ใช้ที่ "ปิด" การแจ้งเตือนชนิดนี้ไว้ — ไม่มีแถวตั้งค่า = ยังเปิดอยู่
